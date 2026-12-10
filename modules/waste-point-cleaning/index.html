@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#226146">
+<title>ตรวจสภาพและทำความสะอาดจุดพักขยะ</title>
+<link rel="stylesheet" href="cleaning.css?v=20261206-staff">
+<script defer src="https://oppemu.github.io/Landscape-and-Environment-Section/config/app-config.js?v=pa-ready1"></script>
+<script defer src="../../common/unified-client.js?v=20261203-bank-confirm"></script>
+<script defer src="../../common/form-photo.js?v=20261203-photo-55kb"></script>
+<script defer src="cleaning.js?v=20261206-staff"></script>
+</head><body>
+<main><header><p>งานภูมิทัศน์และสิ่งแวดล้อม</p><h1>ตรวจสภาพและทำความสะอาดจุดพักขยะ</h1></header>
+<div id="connection" class="connection">
+<p id="access-status" role="status" aria-live="polite">กำลังตรวจบัญชีมหิดล…</p>
+<button id="retry-access" type="button" class="secondary" hidden>ตรวจบัญชีอีกครั้ง</button>
+</div>
+<form id="form" autocomplete="off">
+<fieldset><h2>1. ข้อมูลหน้างาน</h2>
+<label>ประเภทบันทึก<select name="type" required><option value="clean" selected>ทำความสะอาดจุดพักขยะ</option><option value="inspection">ตรวจสภาพจุดพักขยะ</option></select></label><label id="singleSite">จุดพักขยะ<select name="site" required><option value="">เลือกจุดพักขยะ</option><option>2 วงเวียนทางออกประตู 6</option><option>4 หน้ากองกายภาพและสิ่งแวดล้อม</option><option>5 หลังอาคารวิจัยประชากรและสังคม</option><option>6 หลังอาคารวิจัยภาษาและวัฒนธรรมเอเชีย</option><option>7 หลังอาคารสำนักงานอธิการบดี</option></select></label><div id="multiSite" role="group" aria-labelledby="multiSiteTitle"><strong id="multiSiteTitle">จุดที่ทำความสะอาด (เลือกได้หลายจุด)</strong><div class="sites"><label><input type="checkbox" name="sites" value="2 วงเวียนทางออกประตู 6"> <span>2 วงเวียนทางออกประตู 6</span></label><label><input type="checkbox" name="sites" value="4 หน้ากองกายภาพและสิ่งแวดล้อม"> <span>4 หน้ากองกายภาพและสิ่งแวดล้อม</span></label><label><input type="checkbox" name="sites" value="5 หลังอาคารวิจัยประชากรและสังคม"> <span>5 หลังอาคารวิจัยประชากรและสังคม</span></label><label><input type="checkbox" name="sites" value="6 หลังอาคารวิจัยภาษาและวัฒนธรรมเอเชีย"> <span>6 หลังอาคารวิจัยภาษาและวัฒนธรรมเอเชีย</span></label><label><input type="checkbox" name="sites" value="7 หลังอาคารสำนักงานอธิการบดี"> <span>7 หลังอาคารสำนักงานอธิการบดี</span></label></div></div><div class="grid"><label>วันที่ปฏิบัติงาน<input type="date" name="workDate" required></label><label>เวลาปฏิบัติงาน<input type="time" name="workTime" required></label></div><label>ผู้ตรวจหรือผู้ปฏิบัติงาน<input name="staff" maxlength="120" readonly aria-describedby="staff-account-note"></label><p id="staff-account-note" class="staff-note" hidden></p>
+
+<label id="previous" hidden>เลขบันทึกเดิม<input name="previous" maxlength="100"></label>
+</fieldset>
+<fieldset id="municipality" hidden><h2>รายละเอียดจุดที่เลือก</h2><div id="pickup-sites"></div></fieldset>
+<fieldset id="inspection"><h2>2. ผลตรวจสภาพ</h2><div id="checks" class="grid"></div></fieldset>
+<fieldset id="cleaning-section"><h2>3. การทำความสะอาด</h2>
+<label>ผลการทำความสะอาด<select name="cleaning" required><option value="">เลือกผล</option><option>ล้างทำความสะอาดแล้ว</option><option>เก็บกวาดหรือทำความสะอาดบางส่วน</option><option>ยังไม่ได้ทำ</option></select></label>
+
+<label id="reason" hidden>รายละเอียดหรือสาเหตุ<textarea name="reason" rows="2" maxlength="600"></textarea></label>
+</fieldset>
+<fieldset id="correction" hidden><h2>4. การแก้ไขและติดตาม</h2><label>สิ่งที่พบและการแก้ไข<textarea name="action" rows="2" maxlength="1000"></textarea></label>
+<div class="grid"><label>ผู้รับผิดชอบ<input name="owner" maxlength="120"></label><label>หน่วยงานหรือผู้รับเหมาที่แจ้ง (ถ้ามี)<input name="notice" maxlength="120"></label><label>สถานะ<select name="status"><option value="">เลือกสถานะ</option><option value="open">รอแก้ไขหรือตรวจซ้ำ</option><option value="closed">ตรวจซ้ำและปิดแล้ว</option></select></label><label id="due" hidden>วันนัดแก้ไขหรือตรวจซ้ำ<input type="date" name="due"></label><label id="closed" hidden>วันที่และเวลาตรวจยืนยัน<input type="datetime-local" name="closed"></label><label id="checkedBy" hidden>ผู้ตรวจยืนยัน<input name="checkedBy" maxlength="120"></label></div>
+<label>หลักฐานการแจ้งหรือเลขอ้างอิงการประเมินผู้รับจ้าง (ถ้ามี)<input name="noticeRef" maxlength="240"></label>
+</fieldset>
+<fieldset><h2>5. หลักฐาน</h2><label>หมายเหตุหรือเลขอ้างอิงหลักฐานอื่น<input name="evidence" maxlength="240"></label>
+</fieldset>
+<button id="save" type="submit" disabled>บันทึกลงชีท</button><p id="save-status" role="status" aria-live="polite"></p></form></main>
+</body></html>
