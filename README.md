@@ -1,0 +1,1 @@
+Private QA contract, not production schema. Do not deploy as a replacement. QA accepts only the food action. Photos deliberately fail closed until existing photo storage and roster parity are wired. Set private QA_WORKBOOK_ID/QA_SHEET_ID and create เศษอาหาร QA with the QA headers.
