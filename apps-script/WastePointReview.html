@@ -1,0 +1,97 @@
+<style>
+#wpr{padding:1rem;border:1px solid #b9d8c9;border-radius:16px;background:#f7fbf8;width:min(100%,720px);margin:1rem auto;box-sizing:border-box;color:#153b2d}
+#wpr label{display:block;margin:.55rem 0}
+#wpr input,#wpr textarea,#wpr select{width:100%;padding:.55rem;border:1px solid #89a99a;border-radius:8px;box-sizing:border-box}
+#wpr button{padding:.65rem 1rem;margin:.25rem .2rem .25rem 0;border-radius:8px;background:#17664c;color:white;border:0;cursor:pointer}
+#wpr button:disabled{opacity:.55;cursor:default}
+#wpr [hidden]{display:none!important}
+#wpr-history{overflow-wrap:anywhere;padding-inline-start:1.4rem}
+</style>
+<section id="wpr" aria-labelledby="wpr-title">
+  <h2 id="wpr-title">2. ตรวจหลังล้างและรับทราบ</h2>
+  <p>ใช้เลขบันทึกจากส่วนที่ 1 เพื่อเปิดผลล้างเดิม ไม่ต้องกรอกข้อมูลเดิมซ้ำ</p>
+  <form id="wpr-find">
+    <label>เลขบันทึกการล้าง <input id="wpr-id" name="record" required maxlength="35" pattern="WP-[0-9a-fA-F]{32}" placeholder="WP-…"></label>
+    <label>จุดพักขยะ <select id="wpr-site" required><option value="">เลือกจุด</option><option>2</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+    <button>เปิดรายการ</button>
+  </form>
+  <p id="wpr-status" role="status" aria-live="polite"></p>
+  <section id="wpr-record" hidden>
+    <h3 id="wpr-location"></h3><p id="wpr-base"></p>
+    <a id="wpr-photo" hidden target="_blank" rel="noopener noreferrer">เปิดรูปหลังล้าง</a>
+    <p id="wpr-acks"></p><ol id="wpr-history"></ol>
+    <form id="wpr-check" hidden>
+      <label>วิธีตรวจ <select name="method" required><option>ลงพื้นที่</option><option>ตรวจผ่าน CCTV</option><option>ลงพื้นที่และตรวจผ่าน CCTV</option></select></label>
+      <label>ผลตรวจ <select name="result" required><option>ผ่าน</option><option>ต้องแก้ไข</option></select></label>
+      <label>ข้อสังเกตหรือข้อเสนอแนะ <textarea name="notes" maxlength="1000"></textarea></label>
+      <label>หลักฐานหรือเลขอ้างอิง <input name="evidence" maxlength="500"></label>
+      <label>เลขแจ้งซ่อม (ถ้ามี) <input name="repair" maxlength="100"></label>
+      <button>บันทึกผลตรวจ</button>
+    </form>
+    <button id="wpr-ack" type="button" hidden>รับทราบ</button>
+  </section>
+</section>
+<script>
+(() => {
+  'use strict';
+  const el = id => document.getElementById('wpr-' + id);
+  const roles = {inspect:'ผู้ตรวจ', unit:'หัวหน้าหน่วย', work:'หัวหน้างาน'};
+  const root = document.getElementById('wpr');
+  let current = null, busy = false, pending = null;
+  const say = value => { el('status').textContent = value; };
+  const rpc = (method, ...args) => new Promise((resolve, reject) => {
+    const api = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+    if (method === 'read') api.wpReviewRead(...args);
+    else api.wpReviewCommit(...args);
+  });
+  function render(x) {
+    current = x;
+    const {base, state, role, history} = x;
+    el('record').hidden = false;
+    el('location').textContent = 'จุด ' + base.site + ' · ' + base.location;
+    el('base').textContent = [base.id, base.date, base.time, base.operator].join(' · ');
+    const photo=el('photo');
+    photo.hidden = true; photo.removeAttribute('href');
+    try { const u=new URL(base.photo); if(u.protocol==='https:'&&['drive.google.com','docs.google.com'].includes(u.hostname)){photo.href=u.href;photo.hidden=false;} } catch {}
+    const step = state.stage===0 ? 'หลังล้าง' : state.stage===1 ? 'หลังตรวจ' : 'หลังตรวจซ้ำครั้งที่ '+(state.stage-1);
+    el('acks').textContent = step + ' · หัวหน้าหน่วย: ' + (state.unit?'รับทราบแล้ว':'รอรับทราบ') + ' · หัวหน้างาน: ' + (state.work?'รับทราบแล้ว':'รอรับทราบ');
+    el('history').replaceChildren(...history.map(h=>{
+      const item=document.createElement('li');
+      item.textContent = [h.at, roles[h.event] || '', h.result || 'รับทราบ', h.method, h.notes, h.evidence, h.repair].filter(Boolean).join(' · ');
+      return item;
+    }));
+    el('check').hidden=role!=='inspect'||!state.canInspect;
+    el('ack').hidden=!['unit','work'].includes(role)||state[role];
+    el('ack').textContent='รับทราบในฐานะ'+(roles[role]||'');
+    say(state.label);
+  }
+  async function run(task) {
+    if (busy) return;
+    busy=true; root.querySelectorAll('button').forEach(b=>b.disabled=true);
+    say('กำลังติดต่อระบบ…');
+    try { await task(); } catch (e) {say(e?.message||'ติดต่อระบบไม่ได้ กรุณาลองอีกครั้ง');}
+    finally { busy=false; root.querySelectorAll('button').forEach(b=>b.disabled=false); }
+  }
+  el('find').addEventListener('submit',ev=>{
+    ev.preventDefault();
+    run(async()=>{current=null;pending=null;el('record').hidden=true;el('check').reset();render(await rpc('read',el('id').value.trim(),Number(el('site').value)));});
+  });
+  function commit(data) {
+    if(!current||busy)return;
+    const {base,state,role}=current;
+    const payload={...data,id:base.id,site:base.site,stage:state.stage,action:role};
+    const signature=JSON.stringify(payload);
+    if(pending?.signature!==signature)pending={signature,requestId:crypto.randomUUID()};
+    run(async()=>{
+      const response=await rpc('commit',{...payload,requestId:pending.requestId});
+      pending=null;el('check').reset();render(response);
+    });
+  }
+  el('check').addEventListener('submit',ev=>{ev.preventDefault();commit(Object.fromEntries(new FormData(ev.currentTarget)));});
+  el('ack').addEventListener('click',()=>commit({}));
+  document.addEventListener('wp-wash-saved',ev=>{
+    el('id').value=ev.detail.id;
+    if(ev.detail.sites.length===1)el('site').value=String(ev.detail.sites[0].id);
+  });
+})();
+</script>
