@@ -4,6 +4,32 @@
   const roles = {fix:'บันทึกการแก้ไข',inspect:'ผู้ตรวจ', unit:'หัวหน้าหน่วย', work:'หัวหน้างาน'};
   const root = document.getElementById('wpr');
   let current = null, busy = false, pending = null;
+  const pointList = document.getElementById('wp-review-points');
+  const stations = CONFIG.STATIONS;
+  const pointLabel = document.getElementById('wp-review-point-label');
+  el('site').append(new Option('เลือกจุด',''));
+  for(const name of stations){
+    const id = name.split(' ')[0];
+    el('site').append(new Option(name,id));
+    const btn = document.createElement('button');
+    btn.type='button';btn.className='choice-btn';btn.dataset.point=id;
+    btn.setAttribute('aria-pressed','false');btn.textContent=name;
+    btn.setAttribute('aria-label',name);
+    btn.addEventListener('click',()=>choosePoint(id,true));
+    pointList.append(btn);
+  }
+  function choosePoint(id,focus=false){
+    el('site').value=id;
+    for(const btn of pointList.children)btn.setAttribute('aria-pressed',String(btn.dataset.point===id));
+    const selected=el('site').selectedOptions[0];
+    el('find').hidden=!el('site').value;
+    pointLabel.textContent=selected?.value ? selected.textContent : '';
+    if(!current || String(current.base.site)!==id){
+      current=null;pending=null;el('record').hidden=true;
+      el('check').reset();el('fix').reset();say('');
+    }
+    if(focus && !el('find').hidden)el('id').focus();
+  }
   const say = value => { el('status').textContent = value; };
   const rpc = (method, ...args) => new Promise((resolve, reject) => {
     const request=method==='read'?{action:'wastePointReviewRead',id:args[0],site:args[1]}:{action:'wastePointReviewCommit',payload:args[0]};
@@ -22,6 +48,10 @@
     const title=s=>s.event==='wash'?'หลังล้าง':s.event==='fix'?'หลังบันทึกแก้ไข':'หลังตรวจ';
     const missing=steps.filter(s=>!s.unit||!s.work);
     el('acks').textContent=missing.length?'รอรับทราบ '+missing.length+' ขั้น: '+missing.map(s=>title(s)+' (ขั้น '+(s.stage+1)+')').join(', '):'หัวหน้าทั้งสองรับทราบครบทุกขั้นที่บันทึกแล้ว';
+    for (const key of ['unit','work']) {
+      const left=steps.filter(s=>!s[key]).length;
+      el('ack-'+key+'-status').textContent=roles[key]+' · '+(left ? 'รอรับทราบ '+left+' ขั้น' : 'รับทราบครบแล้ว');
+    }
     const todo=['unit','work'].includes(role)?steps.filter(s=>!s[role]):[];
     el('ack-stage').replaceChildren(...todo.map(s=>new Option(title(s)+' (ขั้น '+(s.stage+1)+')',String(s.stage))));
     el('ack-stage-wrap').hidden=!todo.length;
@@ -46,6 +76,7 @@
   }
   el('find').addEventListener('submit',ev=>{
     ev.preventDefault();
+    if(!el('site').value)return;
     run(async()=>{current=null;pending=null;el('record').hidden=true;el('check').reset();el('fix').reset();render(await rpc('read',el('id').value.trim(),Number(el('site').value)));});
   });
   function commit(data, action, stage) {
@@ -72,6 +103,6 @@
   el('ack').addEventListener('click',()=>commit({},null,Number(el('ack-stage').value)));
   document.addEventListener('wp-wash-saved',ev=>{
     el('id').value=ev.detail.id;
-    if(ev.detail.sites.length===1)el('site').value=String(ev.detail.sites[0].id);
+    choosePoint(ev.detail.sites.length===1 ? String(ev.detail.sites[0].id) : '');
   });
 })();

@@ -2,24 +2,38 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ตรวจและล้างจุดพักขยะ</title>
     <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=review-3">
+    <link rel="stylesheet" href="style.css?v=mu-1">
 </head>
 <body>
-    <div class="container">
+    <main class="container wp-shell">
+        <header class="wp-header">
+          <span class="wp-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c1-6 5-10 11-13M6 16C3 8 10 4 20 4c0 8-4 15-14 12Z"/></svg></span>
+          <div><div class="wp-brand">MU <em>Waste</em></div><small>กองกายภาพและสิ่งแวดล้อม · มหาวิทยาลัยมหิดล</small></div>
+        </header>
+        <div class="wp-body">
+        <h1>ตรวจและล้างจุดพักขยะ</h1>
+        <nav class="wp-nav" aria-label="ส่วนของแบบฟอร์ม">
+          <button type="button" id="wp-open-field" aria-current="step" aria-controls="wasteStationForm"><b aria-hidden="true">1</b> คนหน้างาน</button>
+          <button type="button" id="wp-open-review" aria-controls="wpr"><b aria-hidden="true">2</b> คนไปตรวจ</button>
+        </nav>
         <form id="wasteStationForm" autocomplete="off" novalidate>
-            <div class="card">
-                <h2 class="section-title">1. บันทึกการล้างจุดพักขยะ</h2>
+            <section id="wp-field-picker" aria-labelledby="wp-pick-title">
+                <h2 id="wp-pick-title" tabindex="-1">เลือกจุดที่ทำความสะอาด</h2>
+                <p class="wp-hint">เลือกได้หลายจุด แล้วกรอกรายละเอียดของแต่ละจุด</p>
+                <div id="stationListGroup" class="vertical-choice-group"></div>
+                <p id="wp-count" class="wp-hint" aria-live="polite">ยังไม่ได้เลือกจุด</p>
+                <button type="button" class="wp-primary" id="wp-next" disabled>ไปที่แบบฟอร์ม <span aria-hidden="true">→</span></button>
+            </section>
+            <section id="wp-field-detail" aria-labelledby="wp-field-title" hidden>
+                <button type="button" id="wp-back" class="wp-back">‹ กลับไปเลือกจุด</button>
+                <h2 class="section-title" id="wp-field-title" tabindex="-1">บันทึกการล้าง</h2>
+                <p id="wp-selection" class="wp-hint"></p>
                 <p id="wp-account" role="status" aria-live="polite"></p>
                 <button type="button" id="wp-account-check" class="choice-btn">ตรวจบัญชีมหิดล</button>
-
-                <div class="form-group">
-                    <label>จุดที่ทำความสะอาด (เลือกได้หลายจุด)</label>
-                    <div id="stationListGroup" class="vertical-choice-group"></div>
-                </div>
-
+                <div class="wp-datetime">
                 <div class="form-group">
                     <label for="workDate">วันที่ปฏิบัติงาน</label>
                     <input type="date" id="workDate">
@@ -30,8 +44,9 @@
                     <input type="time" id="workTime">
                 </div>
 
+                </div>
                 <div class="form-group autocomplete-container">
-                    <label for="operatorName">ผู้ตรวจหรือผู้ปฏิบัติงาน</label>
+                    <label for="operatorName">ผู้ปฏิบัติงาน</label>
                     <input type="text" id="operatorName" placeholder="แสดงชื่อจากบัญชีมหิดล" autocomplete="off" readonly>
                     <div id="operatorDropdown" class="autocomplete-dropdown hidden"></div>
                 </div>
@@ -55,7 +70,6 @@
                     <label>ผลการทำความสะอาด</label>
                     <div id="cleaningResultGroup" class="vertical-choice-group"></div>
                 </div>
-            </div>
 
             <div class="form-group" id="wp-reason-group" hidden>
                 <label for="wp-reason">รายละเอียดที่ยังทำไม่เสร็จ</label>
@@ -63,20 +77,23 @@
             </div>
             <p id="wp-save-status" role="status" aria-live="polite"></p>
             <button type="submit" id="submitBtn" disabled>บันทึกข้อมูล</button>
+            </section>
         </form>
-<section id="wpr" aria-labelledby="wpr-title">
-  <h2 id="wpr-title">2. ตรวจหลังล้างและรับทราบ</h2>
-  <p>ใช้เลขบันทึกจากส่วนที่ 1 เพื่อเปิดผลล้างเดิม ไม่ต้องกรอกข้อมูลเดิมซ้ำ</p>
-  <form id="wpr-find">
+<section id="wpr" aria-labelledby="wpr-title" hidden>
+  <h2 id="wpr-title" tabindex="-1">ตรวจหลังล้าง</h2>
+  <p class="wp-hint">เลือกจุด แล้วใช้เลขบันทึกของคนหน้างานเพื่อเปิดรายการเดิม</p>
+  <div id="wp-review-points" class="vertical-choice-group" aria-label="เลือกจุดที่จะตรวจ"></div>
+  <form id="wpr-find" hidden>
+    <p id="wp-review-point-label" class="wp-selected-point"></p>
     <label>เลขบันทึกการล้าง <input id="wpr-id" name="record" required maxlength="35" pattern="WP-[0-9a-fA-F]{32}" placeholder="WP-…"></label>
-    <label>จุดพักขยะ <select id="wpr-site" required><option value="">เลือกจุด</option><option>2</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+    <select id="wpr-site" aria-label="จุดพักขยะ" hidden></select>
     <button>เปิดรายการ</button>
   </form>
   <p id="wpr-status" role="status" aria-live="polite"></p>
   <section id="wpr-record" hidden>
     <h3 id="wpr-location"></h3><p id="wpr-base"></p>
     <a id="wpr-photo" hidden target="_blank" rel="noopener noreferrer">เปิดรูปหลังล้าง</a>
-    <p id="wpr-acks"></p><ol id="wpr-history"></ol>
+    <div class="wp-ack-box"><h4>การรับทราบของหัวหน้า</h4><ul class="wp-ack-roles"><li id="wpr-ack-unit-status"></li><li id="wpr-ack-work-status"></li></ul><p id="wpr-acks"></p></div><ol id="wpr-history"></ol>
     <label id="wpr-ack-stage-wrap" hidden>เลือกขั้นที่จะรับทราบ <select id="wpr-ack-stage"></select></label>
     <form id="wpr-check" hidden>
       <label>วิธีตรวจ <select name="method" required><option>ลงพื้นที่</option><option>ตรวจผ่าน CCTV</option><option>ลงพื้นที่และตรวจผ่าน CCTV</option></select></label>
@@ -102,7 +119,8 @@
     <button id="wpr-ack" type="button" hidden>รับทราบ</button>
   </section>
 </section>
-    </div>
+        </div>
+    </main>
 
     <div id="coworkerPopup" class="popup-overlay hidden">
         <div class="popup-content coworker-popup-card">
@@ -122,9 +140,9 @@
         </div>
     </div>
 
-    <script src="config.js?v=review-3"></script>
-    <script src="relay.js?v=review-3"></script>
-    <script src="review.js?v=review-3"></script>
-    <script src="script.js?v=review-3"></script>
+    <script src="config.js?v=mu-1"></script>
+    <script src="relay.js?v=mu-1"></script>
+    <script src="review.js?v=mu-1"></script>
+    <script src="script.js?v=mu-1"></script>
 </body>
 </html>

@@ -215,19 +215,29 @@ document.addEventListener("DOMContentLoaded", () => {
             btn.type = "button";
             btn.className = "choice-btn" + (isSelected ? " active" : "");
             btn.textContent = stName;
+            btn.setAttribute("aria-pressed", String(isSelected));
+            btn.setAttribute("aria-label", stName);
 
             btn.addEventListener("click", () => {
+                const index = stations.indexOf(stName);
                 if (isSelected) {
                     selectedStations = selectedStations.filter((item) => item !== stName);
                 } else {
                     selectedStations.push(stName);
                 }
                 renderStationButtons();
+                stationListGroup.children[index]?.focus({preventScroll:true});
                 renderSelectedStationDetails();
             });
 
             stationListGroup.appendChild(btn);
         });
+        const next = document.getElementById("wp-next");
+        next.disabled = selectedStations.length === 0;
+        document.getElementById("wp-count").textContent = selectedStations.length
+          ? "เลือกแล้ว " + selectedStations.length + " จุด" : "ยังไม่ได้เลือกจุด";
+        document.getElementById("wp-selection").textContent = selectedStations.join(" · ");
+
     }
 
     function createTwoChoiceBlock(stName, stateKey, labelText, optionsArr) {
@@ -379,6 +389,29 @@ document.addEventListener("DOMContentLoaded", () => {
     renderSelectedStationDetails();
     renderCleaningResultButtons();
 
+    const step = (detail, focus = true) => {
+        document.getElementById("wp-field-picker").hidden = detail;
+        document.getElementById("wp-field-detail").hidden = !detail;
+        if (focus) {
+            document.getElementById(detail ? "wp-field-title" : "wp-pick-title").focus({preventScroll:true});
+            window.scrollTo({top:0,behavior:"instant"});
+        }
+    };
+    document.getElementById("wp-next").addEventListener("click",()=>{ if(selectedStations.length)step(true); });
+    document.getElementById("wp-back").addEventListener("click",()=>step(false));
+    for (const [button,review] of [["wp-open-field",false],["wp-open-review",true]]) {
+        document.getElementById(button).addEventListener("click",()=>{
+            if(sending)return;
+            form.hidden = review;
+            document.getElementById("wpr").hidden = !review;
+            document.getElementById(button).setAttribute("aria-current","step");
+            document.getElementById(review ? "wp-open-field" : "wp-open-review").removeAttribute("aria-current");
+            const heading = review ? "wpr-title" : document.getElementById("wp-field-detail").hidden ? "wp-pick-title" : "wp-field-title";
+            document.getElementById(heading).focus({preventScroll:true});
+            window.scrollTo({top:0,behavior:"instant"});
+        });
+    }
+
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!proof || sending || submitBtn.disabled) return;
@@ -429,6 +462,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (e.target === successPopup || e.target.closest(".popup-content")) {
             successPopup.classList.add("hidden");
             form.reset();
+            step(false);
 
             selectedStations = [];
             photoJobs.clear();
