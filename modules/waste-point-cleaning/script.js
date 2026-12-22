@@ -133,6 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let tempCoworkerSelection = [];
 
     const stationDetailsMap = {};
+    const photoJobs = new Map();
     stations.forEach((stName) => {
         stationDetailsMap[stName] = {
             collectStatus: "",
@@ -283,28 +284,41 @@ document.addEventListener("DOMContentLoaded", () => {
         fileBtn.textContent = "เลือกไฟล์";
 
         const currentPhoto = stationDetailsMap[stName][slotKey];
+        const jobKey = stName+"|"+slotKey;
         const fileNameSpan = document.createElement("span");
         fileNameSpan.className = "file-name-text";
         fileNameSpan.textContent = currentPhoto ? currentPhoto.fileName : "ไม่ได้เลือกไฟล์ใด";
 
         const statusDiv = document.createElement("div");
         statusDiv.className = "image-status";
-        statusDiv.textContent = currentPhoto ? `แนบแล้ว (${currentPhoto.sizeKB} KB)` : "";
+        statusDiv.textContent = currentPhoto ? `แนบแล้ว (${currentPhoto.sizeKB} KB)` : photoJobs.get(jobKey)?.message || "";
 
         fileInput.addEventListener("change", async (e) => {
-            const file = e.target.files && e.target.files[0];
+            const file = e.target.files?.[0];
+            stationDetailsMap[stName][slotKey] = null;
             if (!file) {
-                stationDetailsMap[stName][slotKey] = null;
+                photoJobs.delete(jobKey);
                 fileNameSpan.textContent = "ไม่ได้เลือกไฟล์ใด";
                 statusDiv.textContent = "";
                 return;
             }
+            const job = {pending:true,message:"กำลังเตรียมรูปภาพ…",status:statusDiv};
+            photoJobs.set(jobKey,job);
             fileNameSpan.textContent = file.name;
-            statusDiv.textContent = "กำลังเตรียมรูปภาพ...";
-            const compressed = await compressImageToUnder1MB(file, maxImageBytes);
-            stationDetailsMap[stName][slotKey] = compressed;
-            statusDiv.textContent = `แนบแล้ว (${compressed.sizeKB} KB)`;
+            statusDiv.textContent = job.message;
+            try {
+                const compressed = await compressImageToUnder1MB(file, maxImageBytes);
+                if(photoJobs.get(jobKey)!==job)return;
+                stationDetailsMap[stName][slotKey] = compressed;
+                photoJobs.delete(jobKey);
+                job.status.textContent = `แนบแล้ว (${compressed.sizeKB} KB)`;
+            } catch (error) {
+                if(photoJobs.get(jobKey)!==job)return;
+                job.pending=false;job.message=error?.message||"แนบรูปไม่ได้ กรุณาเลือกใหม่";
+                job.status.textContent=job.message;
+            }
         });
+        if(photoJobs.has(jobKey))photoJobs.get(jobKey).status=statusDiv;
 
         uploadBox.appendChild(fileInput);
         uploadBox.appendChild(fileBtn);
@@ -375,6 +389,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (selectedCleaningResult!==cleared && !reason.value.trim()) {
             saveStatus.textContent="ระบุรายละเอียดที่ยังทำไม่เสร็จ";reason.focus();return;
         }
+        const selectedPhotoJobs=[...photoJobs.entries()].filter(([k])=>selectedStations.some(site=>k.startsWith(site+"|")));
+        if(selectedPhotoJobs.length){
+            saveStatus.textContent=selectedPhotoJobs.some(([,job])=>job.pending)?"รอให้ระบบเตรียมรูปเสร็จก่อนบันทึก":"มีรูปที่แนบไม่ได้ กรุณาเลือกไฟล์ใหม่ก่อนบันทึก";
+            return;
+        }
         const picture = x => x ? {mimeType:x.mimeType,base64:x.base64} : null;
         const sites = selectedStations.map(name=>{
             const x=stationDetailsMap[name];
@@ -412,6 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
             form.reset();
 
             selectedStations = [];
+            photoJobs.clear();
             selectedCleaningResult = "";
             selectedCoworkers = [];
             coworkerInput.value = "";

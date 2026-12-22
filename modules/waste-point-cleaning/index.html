@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ตรวจและล้างจุดพักขยะ</title>
     <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=review-2">
+    <link rel="stylesheet" href="style.css?v=review-3">
 </head>
 <body>
     <div class="container">
@@ -77,13 +77,27 @@
     <h3 id="wpr-location"></h3><p id="wpr-base"></p>
     <a id="wpr-photo" hidden target="_blank" rel="noopener noreferrer">เปิดรูปหลังล้าง</a>
     <p id="wpr-acks"></p><ol id="wpr-history"></ol>
+    <label id="wpr-ack-stage-wrap" hidden>เลือกขั้นที่จะรับทราบ <select id="wpr-ack-stage"></select></label>
     <form id="wpr-check" hidden>
       <label>วิธีตรวจ <select name="method" required><option>ลงพื้นที่</option><option>ตรวจผ่าน CCTV</option><option>ลงพื้นที่และตรวจผ่าน CCTV</option></select></label>
       <label>ผลตรวจ <select name="result" required><option>ผ่าน</option><option>ต้องแก้ไข</option></select></label>
       <label>ข้อสังเกตหรือข้อเสนอแนะ <textarea name="notes" maxlength="1000"></textarea></label>
       <label>หลักฐานหรือเลขอ้างอิง <input name="evidence" maxlength="500"></label>
       <label>เลขแจ้งซ่อม (ถ้ามี) <input name="repair" maxlength="100"></label>
+      <div id="wpr-corrective-fields" hidden>
+        <label>ผู้รับผิดชอบแก้ไข <input name="owner" maxlength="120"></label>
+        <label>กำหนดแก้ไขเสร็จ <input name="due" type="date"></label>
+      </div>
       <button>บันทึกผลตรวจ</button>
+    </form>
+    <form id="wpr-fix" hidden>
+      <h4>บันทึกการแก้ไขที่ทำเสร็จแล้ว</h4>
+      <label>ผู้แก้ไข <input name="owner" maxlength="120" required></label>
+      <label>วันที่แก้เสร็จ <input name="done" type="date" required></label>
+      <label>รายละเอียดการแก้ไข <textarea name="notes" maxlength="1000" required></textarea></label>
+      <label>หลักฐานหรือเลขอ้างอิง <input name="evidence" maxlength="500"></label>
+      <label>เลขแจ้งซ่อม (ถ้ามี) <input name="repair" maxlength="100"></label>
+      <button>บันทึกการแก้ไข</button>
     </form>
     <button id="wpr-ack" type="button" hidden>รับทราบ</button>
   </section>
@@ -108,9 +122,9 @@
         </div>
     </div>
 
-    <script src="config.js?v=review-2"></script>
-    <script src="relay.js?v=review-2"></script>
-    <script src="review.js?v=review-2"></script>
-    <script src="script.js?v=review-2"></script>
+    <script src="config.js?v=review-3"></script>
+    <script src="relay.js?v=review-3"></script>
+    <script src="review.js?v=review-3"></script>
+    <script src="script.js?v=review-3"></script>
 </body>
 </html>

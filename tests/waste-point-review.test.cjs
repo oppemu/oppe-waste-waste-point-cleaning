@@ -18,7 +18,7 @@ function fixture(){
  const ctx=vm.createContext({WASTE_POINT:{workbookId:'test',sheetId:7,sites:{2:'จุดสอง',4:'จุดสี่'},headers:Array(29)},wastePointIdentity_:()=>email,wastePointSheetText_:s=>typeof s==='string'&&/^[=+@-]/.test(s)?"'"+s:s,
  wastePointText_:(s,m,r)=>{s=String(s||'').trim();if(s.length>m||(r&&!s))throw Error('ข้อมูลไม่ครบ');return s;},
  PropertiesService:{getScriptProperties:()=>({getProperty:()=>JSON.stringify(roleMap)})},
- SpreadsheetApp:{openById:()=>book,flush(){}},Utilities:{formatDate:()=> '2026-12-22 09:00:00'},
+ SpreadsheetApp:{openById:()=>book,flush(){}},Utilities:{formatDate:(d,t,f)=> f==='yyyy-MM-dd'?'2026-12-22':'2026-12-22 09:00:00'},wastePointDate_:v=>/^20\d{2}-\d{2}-\d{2}$/.test(v),
  LockService:{getScriptLock:()=>({waitLock(){a.equal(lock,false);lock=true;},releaseLock(){lock=false;}})}});
  vm.runInContext(code,ctx);
  const as=role=>{email=role+'@mahidol.ac.th';};
@@ -27,5 +27,22 @@ function fixture(){
 }
 test('อีเมลเดียวสวมสองบทบาทไม่ได้',()=>{const {ctx}=fixture();a.equal(ctx.wpReviewRole_('x@mahidol.ac.th',{unit:['x@mahidol.ac.th'],work:['x@mahidol.ac.th']}),null);});
 test('คนนอกและข้อมูลคนละจุดถูกปฏิเสธ โดยไม่สร้างแถว',()=>{const {as,op,ctx,sheets}=fixture();as('other');a.throws(()=>ctx.wpReviewRead(id,2),/สิทธิ์/);as('unit');a.throws(()=>op('work',0),/สิทธิ์/);a.throws(()=>op('unit',0,{id:id2}),/ไม่พบ/);a.throws(()=>op('unit',0,{site:4}),/ไม่พบ/);a.equal(sheets.length,1);});
-test('หัวหน้าสองคนรับทราบแต่ละขั้น ผลตรวจไม่ผ่านต้องตรวจซ้ำ',()=>{const {as,op,ctx}=fixture();const check={method:'ลงพื้นที่',result:'ต้องแก้ไข',notes:'ประตูปิดไม่ได้',repair:'TEST-01'};as('inspect');a.throws(()=>op('inspect',0,check),/รอหัวหน้า/);as('unit');op('unit',0);as('work');op('work',0);as('inspect');a.throws(()=>op('inspect',0,{...check,notes:''}),/ข้อมูลไม่ครบ/);a.equal(op('inspect',0,check).state.stage,1);a.throws(()=>op('inspect',0,check),/เปลี่ยน/);as('unit');op('unit',1);as('work');op('work',1);as('inspect');a.equal(op('inspect',1,{...check,result:'ผ่าน'}).state.stage,2);as('unit');a.notEqual(op('unit',2).state.label,'ผ่านและรับทราบครบ');as('work');a.equal(op('work',2).state.label,'ผ่านและรับทราบครบ');a.equal(ctx.wpReviewRead(id,2).history.length,8);});
+test('ตรวจหลังล้างได้เลย แก้ไขและตรวจซ้ำในรายการเดิม ปิดเมื่อรับทราบครบทุกขั้น',()=>{
+ const {as,op,ctx}=fixture();
+ const check={method:'ลงพื้นที่',result:'ต้องแก้ไข',notes:'ประตูปิดไม่ได้',repair:'TEST-01',owner:'ช่างเวรทดสอบ',due:'2026-12-23'};
+ as('inspect');
+ a.throws(()=>op('inspect',0,{...check,owner:''}),/ข้อมูลไม่ครบ/);
+ a.throws(()=>op('inspect',0,{...check,due:'2026-12-21'}),/กำหนด/);
+ a.equal(op('inspect',0,check).state.stage,1);
+ a.throws(()=>op('inspect',0,check),/เปลี่ยน/);
+ a.throws(()=>op('inspect',1,{...check,result:'ผ่าน'}),/บันทึกการแก้ไขก่อน/);
+ a.throws(()=>op('fix',1,{owner:'ช่างทดสอบ',done:'2026-12-21',notes:'ซ่อมแล้ว'}),/วันที่แก้เสร็จ/);
+ const fixed=op('fix',1,{owner:'ช่างทดสอบ',done:'2026-12-22',notes:'ปรับบานประตู',evidence:'หลักฐานทดสอบ'});
+ a.equal(fixed.state.stage,2);a.equal(fixed.history.at(-1).notes,'ปรับบานประตู');
+ a.equal(op('inspect',2,{...check,result:'ผ่าน'}).state.stage,3);
+ as('unit');op('unit',3);as('work');a.notEqual(op('work',3).state.label,'ผ่านและรับทราบครบ');
+ for(const role of ['unit','work']){as(role);for(const step of [0,1,2])op(role,step);}
+ const close=ctx.wpReviewRead(id,2);a.equal(close.state.label,'ผ่านและรับทราบครบ');a.equal(close.history.length,11);
+ a.equal(close.history[0].owner,'ช่างเวรทดสอบ');a.equal(close.history[0].due,'2026-12-23');a.equal(close.history[1].done,'2026-12-22');
+});
 test('retry คำขอเดิมไม่สร้างหลักฐานซ้ำ',()=>{const {as,op,sheets}=fixture();as('unit');const req={requestId:'synthetic-idempotency-fixture-42'};op('unit',0,req);op('unit',0,req);a.equal(sheets[1].rows.length,2);a.throws(()=>op('unit',0),/รับทราบขั้นนี้แล้ว/);});

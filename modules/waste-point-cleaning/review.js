@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const el = id => document.getElementById('wpr-' + id);
-  const roles = {inspect:'ผู้ตรวจ', unit:'หัวหน้าหน่วย', work:'หัวหน้างาน'};
+  const roles = {fix:'บันทึกการแก้ไข',inspect:'ผู้ตรวจ', unit:'หัวหน้าหน่วย', work:'หัวหน้างาน'};
   const root = document.getElementById('wpr');
   let current = null, busy = false, pending = null;
   const say = value => { el('status').textContent = value; };
@@ -18,16 +18,23 @@
     const photo=el('photo');
     photo.hidden = true; photo.removeAttribute('href');
     try { const u=new URL(base.photo); if(u.protocol==='https:'&&['drive.google.com','docs.google.com'].includes(u.hostname)){photo.href=u.href;photo.hidden=false;} } catch {}
-    const step = state.stage===0 ? 'หลังล้าง' : state.stage===1 ? 'หลังตรวจ' : 'หลังตรวจซ้ำครั้งที่ '+(state.stage-1);
-    el('acks').textContent = step + ' · หัวหน้าหน่วย: ' + (state.unit?'รับทราบแล้ว':'รอรับทราบ') + ' · หัวหน้างาน: ' + (state.work?'รับทราบแล้ว':'รอรับทราบ');
+    const steps=state.steps||[{stage:state.stage,event:state.stage?'inspect':'wash',unit:state.unit,work:state.work}];
+    const title=s=>s.event==='wash'?'หลังล้าง':s.event==='fix'?'หลังบันทึกแก้ไข':'หลังตรวจ';
+    const missing=steps.filter(s=>!s.unit||!s.work);
+    el('acks').textContent=missing.length?'รอรับทราบ '+missing.length+' ขั้น: '+missing.map(s=>title(s)+' (ขั้น '+(s.stage+1)+')').join(', '):'หัวหน้าทั้งสองรับทราบครบทุกขั้นที่บันทึกแล้ว';
+    const todo=['unit','work'].includes(role)?steps.filter(s=>!s[role]):[];
+    el('ack-stage').replaceChildren(...todo.map(s=>new Option(title(s)+' (ขั้น '+(s.stage+1)+')',String(s.stage))));
+    el('ack-stage-wrap').hidden=!todo.length;
     el('history').replaceChildren(...history.map(h=>{
       const item=document.createElement('li');
-      item.textContent = [h.at, roles[h.event] || '', h.result || 'รับทราบ', h.method, h.notes, h.evidence, h.repair].filter(Boolean).join(' · ');
+      item.textContent = [h.at, roles[h.event] || '', h.result || (h.event==='fix'?'แก้ไขแล้ว':'รับทราบ'), h.method, h.notes, h.owner?'ผู้รับผิดชอบ/ผู้แก้ไข: '+h.owner:'', h.due?'กำหนด '+h.due:'', h.done?'แก้เสร็จ '+h.done:'', h.evidence, h.repair].filter(Boolean).join(' · ');
       return item;
     }));
     el('check').hidden=role!=='inspect'||!state.canInspect;
-    el('ack').hidden=!['unit','work'].includes(role)||state[role];
+    el('fix').hidden=role!=='inspect'||!state.canFix;
+    el('ack').hidden=!todo.length;
     el('ack').textContent='รับทราบในฐานะ'+(roles[role]||'');
+    updateCorrective();
     say(state.label);
   }
   async function run(task) {
@@ -39,21 +46,30 @@
   }
   el('find').addEventListener('submit',ev=>{
     ev.preventDefault();
-    run(async()=>{current=null;pending=null;el('record').hidden=true;el('check').reset();render(await rpc('read',el('id').value.trim(),Number(el('site').value)));});
+    run(async()=>{current=null;pending=null;el('record').hidden=true;el('check').reset();el('fix').reset();render(await rpc('read',el('id').value.trim(),Number(el('site').value)));});
   });
-  function commit(data) {
+  function commit(data, action, stage) {
     if(!current||busy)return;
     const {base,state,role}=current;
-    const payload={...data,id:base.id,site:base.site,stage:state.stage,action:role};
+    const payload={...data,id:base.id,site:base.site,stage:stage??state.stage,action:action||role};
     const signature=JSON.stringify(payload);
     if(pending?.signature!==signature)pending={signature,requestId:crypto.randomUUID()};
     run(async()=>{
       const response=await rpc('commit',{...payload,requestId:pending.requestId});
-      pending=null;el('check').reset();render(response);
+      pending=null;el('check').reset();el('fix').reset();render(response);
     });
   }
-  el('check').addEventListener('submit',ev=>{ev.preventDefault();commit(Object.fromEntries(new FormData(ev.currentTarget)));});
-  el('ack').addEventListener('click',()=>commit({}));
+  function updateCorrective(){
+    const failed=el('check').elements.result.value==='ต้องแก้ไข';
+    el('corrective-fields').hidden=!failed;
+    for(const name of ['owner','due']){
+      const input=el('check').elements[name];input.required=failed;input.disabled=!failed;
+    }
+  }
+  el('check').elements.result.addEventListener('change',updateCorrective);
+  el('check').addEventListener('submit',ev=>{ev.preventDefault();commit(Object.fromEntries(new FormData(ev.currentTarget)),'inspect');});
+  el('fix').addEventListener('submit',ev=>{ev.preventDefault();commit(Object.fromEntries(new FormData(ev.currentTarget)),'fix');});
+  el('ack').addEventListener('click',()=>commit({},null,Number(el('ack-stage').value)));
   document.addEventListener('wp-wash-saved',ev=>{
     el('id').value=ev.detail.id;
     if(ev.detail.sites.length===1)el('site').value=String(ev.detail.sites[0].id);

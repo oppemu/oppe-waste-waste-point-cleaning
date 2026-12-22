@@ -1,5 +1,6 @@
 """Test the original GitHub form layout and handoff with synthetic backend only."""
-import os
+import os,io
+from PIL import Image
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -17,9 +18,12 @@ window.WastePointRelay={request: async msg=>{
   if(p.sites.length!==2||p.sites[0].id!==2||p.sites[1].id!==4||
      p.sites[0].original.overflow!=='ขยะล้นถัง'||p.sites[0].original.water!=='มีน้ำขัง'||
      p.sites[0].pickup!=='เก็บ'||accountProof!=='a'.repeat(64))throw Error('wrong original data');
+  const photos=p.sites.flatMap(s=>[s.before,s.after]);
+  if(photos.length!==4||photos.some(x=>x?.mimeType!=='image/jpeg'||!(x.base64.length>40&&x.base64.length<=75100)))throw Error('photo payload omitted or invalid');
+  if(new Set(photos.map(x=>x.base64)).size!==4)throw Error('photos reused across points');
   if(attempt++===0){firstAttempt=p.requestId;throw Error('จำลองเน็ตหลุด');}
   if(p.requestId!==firstAttempt)throw Error('duplicate request id');
-  return {ok:true,id:record,siteCount:2,photoCount:0};
+  return {ok:true,id:record,siteCount:2,photoCount:4};
  }
  if(msg.action==='wastePointReviewRead'){
    if(msg.id!==record||msg.site!==2)throw Error('different source record');
@@ -52,6 +56,11 @@ with sync_playwright() as p:
         zone.get_by_role('button',name='มีน้ำขัง',exact=True).click()
         expect(zone.get_by_text('รูปภาพก่อนทำ',exact=True)).to_be_visible()
         expect(zone.get_by_text('รูปภาพหลังทำ',exact=True)).to_be_visible()
+        for i,color in enumerate(['red','green','blue','yellow']):
+            buffer=io.BytesIO()
+            Image.new('RGB',(32,32),color).save(buffer,format='PNG')
+            page.locator('.station-detail-card input[type=file]').nth(i).set_input_files({'name':f'fixture-{i}.png','mimeType':'image/png','buffer':buffer.getvalue()})
+        expect(page.get_by_text('แนบแล้ว',exact=False)).to_have_count(4)
         page.locator('#workTime').fill('05:00')
         page.get_by_role('button',name='ล้างทำความสะอาดแล้ว',exact=True).click()
         page.get_by_role('button',name='บันทึกข้อมูล',exact=True).click()

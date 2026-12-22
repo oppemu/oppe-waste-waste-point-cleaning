@@ -28,7 +28,7 @@ class Handler(BaseHTTPRequestHandler):
 server=HTTPServer(('127.0.0.1',0),Handler)
 Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as p:
-    browser=p.chromium.launch()
+    browser=p.chromium.launch(executable_path=__import__('os').environ.get('CHROMIUM_PATH'))
     for width in [360,1280]:
         page=browser.new_page(viewport={'width':width,'height':850})
         errors=[]
@@ -40,6 +40,8 @@ with sync_playwright() as p:
         assert page.get_by_text('จุด 2 · จุดทดสอบ').is_visible()
         assert not page.get_by_text('เปิดรูปหลังล้าง').is_visible()
         page.get_by_label('ผลตรวจ').select_option('ต้องแก้ไข')
+        page.get_by_label('ผู้รับผิดชอบแก้ไข').fill('ช่างทดสอบ')
+        page.get_by_label('กำหนดแก้ไขเสร็จ').fill('2026-12-23')
         page.get_by_role('button',name='บันทึกผลตรวจ').click()
         assert page.get_by_text('กรอกข้อเสนอแนะ',exact=True).is_visible()
         page.get_by_label('ข้อสังเกตหรือข้อเสนอแนะ').fill('ประตูชำรุด')
