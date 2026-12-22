@@ -1,19 +1,12 @@
-# Waste point review — deployment candidate
+# Original waste point form: wash, post-cleaning check, acknowledgement
 
-This module extends the existing **authenticated** Mahidol WastePoint service. It is not a replacement for the existing staff login, photo permissions, or work log. Never deploy it with public/anonymous access. GitHub contains code only.
+Use the existing GitHub Pages module at `modules/waste-point-cleaning/index.html`. This change extends the real form layout on that page. It is not a separate form for people to fill in a Sheet.
 
-1. Add `WastePointReview.gs` and `WastePointReview.html` to the existing Apps Script project.
-2. In `wastePointFormPage_`, keep the existing `wastePointIdentity_()` gate. Construct the page from the existing form and append the new section at its final HTML tag:
-   ```js
-   const page = HtmlService.createHtmlOutputFromFile('WastePointForm').getContent();
-   const review = HtmlService.createHtmlOutputFromFile('WastePointReview').getContent();
-   return HtmlService.createHtmlOutput(page.replace(/<\/html>\s*$/, () => review + '</html>'))
-     .setTitle('ตรวจสภาพและทำความสะอาดจุดพักขยะ')
-     .addMetaTag('viewport','width=device-width,initial-scale=1');
-   ```
-3. In the existing form, after validating the successful receipt (never before), emit:
-   ```js
-   document.dispatchEvent(new CustomEvent('wp-wash-saved', {detail: {id: receipt.id, sites: body.sites}}));
-   ```
-4. Configure script property `WP_REVIEW_ROLES` separately for staging and production. It is JSON with arrays `inspect`, `unit`, and `work`; assign verified Mahidol accounts only. An account listed under more than one role is denied to keep acknowledgements independent. Do not put emails in Git. A one-account test may verify one role at a time in a sandbox, using only synthetic records. Do not relabel sandbox entries as operational evidence.
-5. Before updating the live deployment or publishing a link to it, verify recorded wash IDs and photo permissions, the three roles, a denied user, the same point and report through initial and recheck, retry without duplicate events, and that unrelated functions still use their current version/settings. Keep a rollback version. This branch does not change the existing live route.
+## Paired release (do not merge the web branch by itself)
+
+1. Export the **existing** central Mahidol Apps Script project source. Preserve its current owner, deployed version, permission and both the existing report and photo stores. Patch only `ระบบหลักและรับข้อมูล.gs` and `WastePoint.gs` using `python apps-script/apply-native-review.py path/to/export path/to/staging`. It fails before writing if the expected original lines changed. Add the generated `WastePointReview.gs`. Leave the native HTML route and other modules alone.
+2. Configure the existing backend's private script property `WP_REVIEW_ROLES` as a JSON object with the keys `inspect`, `unit`, and `work`, each an array of verified Mahidol email addresses. Do not commit these emails or widen deployment access. The same account cannot sign both leadership roles. For isolated one-account tests, assign one role at a time and never use the production evidence table for samples.
+3. Validate the existing authenticated relay. Verify rejection for signed-out and unauthorized roles, confirmation with server report ID only, original place/coworker details, original before/after photos, and duplicate prevention on retry. Run inspection, both acknowledgements and recheck without changing a historical wash record. The new server-side history tab is created in the **existing backend workbook**, not a new form or a Sheet that staff must fill manually.
+4. Roll out the tested Apps Script version first, then the web branch with the original URL, and confirm the two views on a signed-in phone and PC. Preserve previous Git and Apps Script deployment versions as rollback.
+
+`node --test tests/waste-point-review.test.cjs` uses fixture state and does not write operational records. Browser fixture tests likewise never connect to real Apps Script or Drive.

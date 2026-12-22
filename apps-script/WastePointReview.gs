@@ -85,3 +85,30 @@ function wpReviewCommit(p) {
     return wpReviewRead(base.id,base.site);
   } finally {lock.releaseLock();}
 }
+
+/** Preserve the original form's per-place observations and selected coworkers. */
+function wpOriginalSite_(site, crew) {
+  if (site.original==null && crew==null) return null;
+  if (!site.original || typeof site.original!=='object' || !Array.isArray(crew) || crew.length>42) throw Error('รายละเอียดจุดพักขยะไม่ถูกต้อง');
+  const pick=(value,allowed)=>{
+    if(typeof value!=='string'||(value!==''&&!allowed.includes(value)))throw Error('ตัวเลือกสภาพจุดพักขยะไม่ถูกต้อง');
+    return value;
+  };
+  return {
+    overflow:pick(site.original.overflow,['ขยะไม่ล้น','ขยะล้นถัง']),
+    water:pick(site.original.water,['ไม่มีน้ำขัง','มีน้ำขัง']),
+    odor:pick(site.original.odor,['มีกลิ่น','ไม่มีกลิ่น']),
+    crew:[...new Set(crew.map(v=>wastePointText_(v,120,true)))]
+  };
+}
+function wpOriginalChecks_(site, checks) {
+  if(!site.original)return checks;
+  const out=checks.slice();
+  out[0]=site.original.overflow;
+  out[1]=site.original.water;
+  out[5]=site.original.odor;
+  return out;
+}
+function wpOriginalEvidence_(site, evidence) {
+  return [evidence,site.original?.crew?.length?'ผู้ปฏิบัติงานร่วม: '+site.original.crew.join(', '):''].filter(Boolean).join(' · ');
+}

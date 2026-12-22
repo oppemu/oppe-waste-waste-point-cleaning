@@ -1,6 +1,6 @@
 const CONFIG = {
-    WEB_APP_URL: "https://script.google.com/macros/s/AKfycbzWPaPp3SuONWSUzJC6o3Lrk2VwtkCmchOICImuaes4e3-NrUXL0bpX7o6c6lTZfdDv/exec",
-    MAX_IMAGE_BYTES: 1024 * 1024,
+    WEB_APP_URL: "https://script.google.com/a/macros/mahidol.ac.th/s/AKfycbyTbldi4yga51Oo0CnU2MbWhz6B5RaxaHAlOJl2mZCoR-76OAb7j1uHjCwWStU-QSN6Ig/exec",
+    MAX_IMAGE_BYTES: 56000,
     STATIONS: [
         "2 วงเวียนทางออกประตู 6",
         "4 หน้ากองกายภาพและสิ่งแวดล้อม",

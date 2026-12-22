@@ -1,0 +1,69 @@
+"""Test the original GitHub form layout and handoff with synthetic backend only."""
+import os
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright, expect
+mock = """
+const photo = 'javascript:never()';
+const record='WP-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+let firstAttempt, attempt=0;
+window.WastePointRelay={request: async msg=>{
+ if(msg.action==='wastePointFormAccess')return {
+  authorized:true,version:3,staffName:'ผู้ทดสอบ',accountProof:'a'.repeat(64)};
+ if(msg.action==='wastePointOriginalSubmit'){
+  const {payload:p,accountProof}=msg;
+  if(p.sites.length!==2||p.sites[0].id!==2||p.sites[1].id!==4||
+     p.sites[0].original.overflow!=='ขยะล้นถัง'||p.sites[0].original.water!=='มีน้ำขัง'||
+     p.sites[0].pickup!=='เก็บ'||accountProof!=='a'.repeat(64))throw Error('wrong original data');
+  if(attempt++===0){firstAttempt=p.requestId;throw Error('จำลองเน็ตหลุด');}
+  if(p.requestId!==firstAttempt)throw Error('duplicate request id');
+  return {ok:true,id:record,siteCount:2,photoCount:0};
+ }
+ if(msg.action==='wastePointReviewRead'){
+   if(msg.id!==record||msg.site!==2)throw Error('different source record');
+   return {role:'inspect',base:{id:record,site:2,location:'วงเวียนทางออกประตู 6',date:'2026-12-22',time:'05:00',operator:'ข้อมูลจำลอง',photo},state:{stage:0,unit:true,work:true,canInspect:true,label:'รอตรวจหลังล้าง'},history:[]};
+ }
+ throw Error('unexpected request');
+}};
+"""
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(Path.cwd())))
+Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as p:
+    binary=os.environ.get('CHROMIUM_PATH')
+    browser=p.chromium.launch(**({'executable_path':binary} if binary else {}))
+    for width in (360,1280):
+        page=browser.new_page(viewport={'width':width,'height':900})
+        errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+        page.route('https://**/*',lambda route:route.abort())
+        page.route('**/relay.js?*',lambda route:route.fulfill(content_type='application/javascript',body=mock))
+        page.goto(f'http://127.0.0.1:{server.server_port}/modules/waste-point-cleaning/index.html')
+        expect(page.get_by_text('ยืนยันบัญชีมหิดลแล้ว')).to_be_visible()
+        expect(page.locator('#operatorName')).to_have_value('ผู้ทดสอบ')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.get_by_role('button',name='2 วงเวียนทางออกประตู 6',exact=True).click()
+        page.get_by_role('button',name='4 หน้ากองกายภาพและสิ่งแวดล้อม',exact=True).click()
+        zone=page.locator('.station-detail-card').first
+        zone.get_by_role('button',name='เก็บ',exact=True).click()
+        zone.get_by_role('button',name='ขยะล้นถัง',exact=True).click()
+        zone.get_by_role('button',name='มีน้ำขัง',exact=True).click()
+        expect(zone.get_by_text('รูปภาพก่อนทำ',exact=True)).to_be_visible()
+        expect(zone.get_by_text('รูปภาพหลังทำ',exact=True)).to_be_visible()
+        page.locator('#workTime').fill('05:00')
+        page.get_by_role('button',name='ล้างทำความสะอาดแล้ว',exact=True).click()
+        page.get_by_role('button',name='บันทึกข้อมูล',exact=True).click()
+        expect(page.locator('#wp-save-status')).to_contain_text('จำลองเน็ตหลุด')
+        expect(page.locator('#successPopup')).not_to_be_visible()
+        page.get_by_role('button',name='บันทึกข้อมูล',exact=True).click()
+        expect(page.locator('#wp-receipt')).to_contain_text('WP-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+        page.locator('#successPopup .popup-content').click()
+        expect(page.locator('#wpr-id')).to_have_value('WP-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+        page.locator('#wpr-site').select_option('2')
+        page.get_by_role('button',name='เปิดรายการ').click()
+        expect(page.get_by_text('รอตรวจหลังล้าง',exact=True)).to_be_visible()
+        assert not errors,errors
+        page.close()
+print('Original form: preserved controls, failure/retry, receipt and same-record handoff at 360px and 1280px.')

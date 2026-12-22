@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ตรวจและล้างจุดพักขยะ</title>
     <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=review-2">
 </head>
 <body>
     <div class="container">
         <form id="wasteStationForm" autocomplete="off" novalidate>
             <div class="card">
-                <h2 class="section-title">1. ข้อมูลหน้างาน</h2>
+                <h2 class="section-title">1. บันทึกการล้างจุดพักขยะ</h2>
+                <p id="wp-account" role="status" aria-live="polite"></p>
+                <button type="button" id="wp-account-check" class="choice-btn">ตรวจบัญชีมหิดล</button>
 
                 <div class="form-group">
                     <label>จุดที่ทำความสะอาด (เลือกได้หลายจุด)</label>
@@ -30,7 +32,7 @@
 
                 <div class="form-group autocomplete-container">
                     <label for="operatorName">ผู้ตรวจหรือผู้ปฏิบัติงาน</label>
-                    <input type="text" id="operatorName" placeholder="พิมพ์ชื่อเพื่อค้นหา" autocomplete="off">
+                    <input type="text" id="operatorName" placeholder="แสดงชื่อจากบัญชีมหิดล" autocomplete="off" readonly>
                     <div id="operatorDropdown" class="autocomplete-dropdown hidden"></div>
                 </div>
 
@@ -48,15 +50,44 @@
 
                 <div class="section-divider"></div>
 
-                <h2 class="section-title">3. การทำความสะอาด</h2>
+                <h2 class="section-title">ผลการทำความสะอาด</h2>
                 <div class="form-group" style="margin-bottom: 0;">
                     <label>ผลการทำความสะอาด</label>
                     <div id="cleaningResultGroup" class="vertical-choice-group"></div>
                 </div>
             </div>
 
-            <button type="submit" id="submitBtn">บันทึกข้อมูล</button>
+            <div class="form-group" id="wp-reason-group" hidden>
+                <label for="wp-reason">รายละเอียดที่ยังทำไม่เสร็จ</label>
+                <textarea id="wp-reason" maxlength="500"></textarea>
+            </div>
+            <p id="wp-save-status" role="status" aria-live="polite"></p>
+            <button type="submit" id="submitBtn" disabled>บันทึกข้อมูล</button>
         </form>
+<section id="wpr" aria-labelledby="wpr-title">
+  <h2 id="wpr-title">2. ตรวจหลังล้างและรับทราบ</h2>
+  <p>ใช้เลขบันทึกจากส่วนที่ 1 เพื่อเปิดผลล้างเดิม ไม่ต้องกรอกข้อมูลเดิมซ้ำ</p>
+  <form id="wpr-find">
+    <label>เลขบันทึกการล้าง <input id="wpr-id" name="record" required maxlength="35" pattern="WP-[0-9a-fA-F]{32}" placeholder="WP-…"></label>
+    <label>จุดพักขยะ <select id="wpr-site" required><option value="">เลือกจุด</option><option>2</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+    <button>เปิดรายการ</button>
+  </form>
+  <p id="wpr-status" role="status" aria-live="polite"></p>
+  <section id="wpr-record" hidden>
+    <h3 id="wpr-location"></h3><p id="wpr-base"></p>
+    <a id="wpr-photo" hidden target="_blank" rel="noopener noreferrer">เปิดรูปหลังล้าง</a>
+    <p id="wpr-acks"></p><ol id="wpr-history"></ol>
+    <form id="wpr-check" hidden>
+      <label>วิธีตรวจ <select name="method" required><option>ลงพื้นที่</option><option>ตรวจผ่าน CCTV</option><option>ลงพื้นที่และตรวจผ่าน CCTV</option></select></label>
+      <label>ผลตรวจ <select name="result" required><option>ผ่าน</option><option>ต้องแก้ไข</option></select></label>
+      <label>ข้อสังเกตหรือข้อเสนอแนะ <textarea name="notes" maxlength="1000"></textarea></label>
+      <label>หลักฐานหรือเลขอ้างอิง <input name="evidence" maxlength="500"></label>
+      <label>เลขแจ้งซ่อม (ถ้ามี) <input name="repair" maxlength="100"></label>
+      <button>บันทึกผลตรวจ</button>
+    </form>
+    <button id="wpr-ack" type="button" hidden>รับทราบ</button>
+  </section>
+</section>
     </div>
 
     <div id="coworkerPopup" class="popup-overlay hidden">
@@ -72,12 +103,14 @@
         <div class="popup-content" style="text-align: center;">
             <div class="popup-icon">✓</div>
             <h3>ส่งสำเร็จ</h3>
-            <p>บันทึกข้อมูลตรวจและล้างจุดพักขยะเรียบร้อยแล้ว</p>
+            <p id="wp-receipt"></p>
             <p style="font-size: 16px; margin-top: 15px; color: #111111;">(แตะที่ใดก็ได้เพื่อปิดหน้าต่างนี้)</p>
         </div>
     </div>
 
-    <script src="config.js"></script>
-    <script src="script.js"></script>
+    <script src="config.js?v=review-2"></script>
+    <script src="relay.js?v=review-2"></script>
+    <script src="review.js?v=review-2"></script>
+    <script src="script.js?v=review-2"></script>
 </body>
 </html>
