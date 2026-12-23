@@ -90,7 +90,9 @@
     el('acks').textContent=latestCheck?'การรับทราบเป็นคนละส่วน ไม่บล็อกการตรวจหรือแก้ไข':'ยังไม่เปิดให้รับทราบ · รอคนตรวจบันทึกผล';
     for (const key of ['unit','work']) {
       const ack=latestCheck&&history.find(h=>h.event===key&&h.stage===latestCheck.stage);
-      el('ack-'+key+'-status').textContent=!latestCheck?'รอผลตรวจ · '+roles[key]:roles[key]+(ack?'รับทราบแล้ว':'ยังไม่รับทราบ');
+      const status=!latestCheck?'รอผลตรวจ · '+roles[key]:roles[key]+(ack?'รับทราบแล้ว':'ยังไม่รับทราบ');
+      const stamp=key==='work'&&ack?.at?String(ack.at).match(/^(\d{4})-(\d{2})-(\d{2}) ([0-2]\d:[0-5]\d)(?::[0-5]\d)?$/):null;
+      el('ack-'+key+'-status').textContent=status+(stamp?' · '+Number(stamp[3])+'/'+Number(stamp[2])+'/'+(Number(stamp[1])+543)+' '+stamp[4]+' น.':'');
     }
     const todo=leadMode()&&latestCheck&&['unit','work'].includes(role)&&!latestCheck[role]?[latestCheck]:[];
     el('ack-stage').replaceChildren(...todo.map(s=>new Option('ผลตรวจล่าสุด',String(s.stage))));
