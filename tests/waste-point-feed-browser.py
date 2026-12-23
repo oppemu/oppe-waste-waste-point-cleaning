@@ -26,27 +26,29 @@ with sync_playwright() as p:
     return {'allowed':True,'role':'inspect' if kind=='reviewer' else kind,'day':'2026-12-23','items':completed}
    if action=='wastePointOriginalSubmit':
     assert kind=='worker'
-    completed.extend([{'id':token,'site':s['id'],'time':'05:00'} for s in msg['payload']['sites']])
+    completed.extend([{'id':token,'site':s['id'],'time':'05:30','version':0,'status':'รอตรวจหลังล้าง'} for s in msg['payload']['sites']])
     return {'ok':True,'id':token,'siteCount':len(completed),'photoCount':0}
    if action in ['wastePointReviewRead','wastePointReviewCommit']:
     data=msg.get('payload',msg);role='inspect' if kind=='reviewer' else kind
     if action=='wastePointReviewRead':deliveries.append((kind,data['id'],data['site']))
     elif kind=='reviewer':
      assert data['stage']==0 and data['reviewStart']=='06:10' and data['reviewEnd']=='06:20' and len(data['checklist'])==9 and data['inspectionPhoto']['mimeType']=='image/jpeg'
-     entries.append({'event':'inspect','at':'2026-12-23 06:22','result':'ผ่าน','audit':{'reviewDate':data['reviewDate'],'reviewStart':data['reviewStart'],'reviewEnd':data['reviewEnd'],'checklist':data['checklist'],'photo':'https://drive.google.com/file/d/test-fixture-photo/view'}})
+     entries.append({'stage':1,'event':'inspect','actor':'คนตรวจทดสอบ','at':'2026-12-23 06:22','result':'ผ่าน','audit':{'reviewDate':data['reviewDate'],'reviewStart':data['reviewStart'],'reviewEnd':data['reviewEnd'],'checklist':data['checklist'],'photo':'https://drive.google.com/file/d/test-fixture-photo/view'}})
     else:
      assert data['action']==kind and data['stage']==1
-     entries.append({'event':kind,'at':'2026-12-23 06:30'})
+     entries.append({'stage':1,'event':kind,'at':'2026-12-23 06:30'})
+    if action=='wastePointReviewCommit':
+     item=next(i for i in completed if i['id']==data['id'] and i['site']==data['site'])
+     item.update({'version':item['version']+1,'reviewEnd':'06:20','status':'ตรวจเสร็จ · ผ่าน'})
     checks=any(e['event']=='inspect' for e in entries)
     unit=any(e['event']=='unit' for e in entries);work=any(e['event']=='work' for e in entries)
     steps=[{'stage':0,'event':'wash','unit':True,'work':True}]
     if checks:steps.append({'stage':1,'event':'inspect','unit':unit,'work':work})
-    return {'role':role,'base':{'id':data['id'],'site':data['site'],'location':'จุดทดสอบ','date':'2026-12-23','time':'05:00','washStart':'05:00','washEnd':'05:30','operator':'คนล้าง'},'state':{'stage':int(checks),'steps':steps,'unit':unit,'work':work,'canInspect':not checks,'label':'ผ่านและรับทราบครบ' if unit and work else 'รอตรวจหลังล้าง' if not checks else 'ตรวจผ่าน · ยังมีขั้นที่รอรับทราบ'},'history':entries}
+    return {'role':role,'base':{'id':data['id'],'site':data['site'],'location':'จุดทดสอบ','washDetails':'ล้างพื้นและราง','date':'2026-12-23','time':'05:00','washStart':'05:00','washEnd':'05:30','operator':'คนล้าง'},'state':{'stage':int(checks),'steps':steps,'unit':unit,'work':work,'canInspect':not checks,'label':'ตรวจเสร็จ · ผ่าน' if checks else 'รอตรวจหลังล้าง'},'history':entries}
    assert False,action
   ctx.expose_binding('mockRequest',request)
-  pg=ctx.new_page();pg.on('pageerror',lambda e:errors.append(str(e)));pg.goto(f'http://127.0.0.1:{srv.server_port}/modules/waste-point-cleaning/'+('lead.html' if kind in ['unit','work'] else 'index.html'));return pg
+  pg=ctx.new_page();pg.on('pageerror',lambda e:errors.append(str(e)));pg.goto(f'http://127.0.0.1:{srv.server_port}/modules/waste-point-cleaning/'+({'unit':'lead.html','work':'lead.html','reviewer':'review.html','worker':'index.html'}[kind]));return pg
  x=bind(worker,'worker'); y=bind(reviewer,'reviewer')
- y.locator('#wp-open-review').click()
  expect(y.locator('#wp-feed-status')).to_contain_text('ยังไม่มี')
  x.locator('#stationListGroup button').nth(0).click();x.locator('#stationListGroup button').nth(1).click()
  x.locator('#wp-next').click();x.locator('#workTime').fill('05:00');x.locator('#workEndTime').fill('05:30')
@@ -60,24 +62,31 @@ with sync_playwright() as p:
  assert deliveries==[('reviewer',token,4)],deliveries
  y.locator('#wp-feed-refresh').click()
  expect(y.locator('#wp-feed-alert')).not_to_be_visible()
- assert y.get_by_role('link',name='ดูการปฏิบัติงาน').get_attribute('href')=='lead.html'
+ h=bind(b.new_context(viewport={'width':360,'height':900}),'unit')
+ k=bind(b.new_context(viewport={'width':360,'height':900}),'work')
+ for head in [h,k]:
+  expect(head.get_by_role('heading',name='ดูการปฏิบัติงาน',exact=True)).to_be_visible()
+  assert head.locator('#wpr-check').count()==0
+  head.locator('#wp-feed-list button').nth(1).click()
+  expect(head.locator('#wpr-wash-times')).to_contain_text('05:30')
+  expect(head.locator('#wpr-wash-detail')).to_contain_text('ล้างพื้นและราง')
+  expect(head.locator('#wpr-case-state')).to_have_text('รอตรวจหลังล้าง')
+  expect(head.locator('#wpr-ack')).not_to_be_visible()
  for sel in y.locator('#wpr-audit-items select').all(): sel.select_option('ผ่าน')
  y.locator('[name=reviewDate]').fill('2026-12-23');y.locator('[name=reviewStart]').fill('06:10');y.locator('[name=reviewEnd]').fill('06:20')
  buffer=io.BytesIO();Image.new('RGB',(32,32),'blue').save(buffer,format='PNG')
  y.locator('#wpr-inspection-photo').set_input_files({'name':'photo.png','mimeType':'image/png','buffer':buffer.getvalue()})
  y.get_by_role('button',name='บันทึกผลตรวจ',exact=True).click()
- expect(y.locator('#wpr-case-state')).to_contain_text('ตรวจผ่าน')
- for kind, caption in [('unit','หัวหน้าหน่วย'),('work','หัวหน้างาน')]:
-  h=bind(b.new_context(viewport={'width':360,'height':900}),kind)
-  expect(h.get_by_role('heading',name='ดูการปฏิบัติงาน',exact=True)).to_be_visible()
-  assert h.locator('#wpr-check').count()==0
-  h.locator('#wp-feed-list button').nth(1).click()
-  expect(h.locator('#wpr-wash-times')).to_contain_text('05:30')
-  expect(h.locator('#wpr-history')).to_contain_text('ตรวจเสร็จ 06:20')
-  expect(h.get_by_role('link',name='เปิดรูปหลักฐานการตรวจ')).to_have_attribute('href',re.compile('drive.google.com'))
-  expect(h.locator('#wpr-ack')).to_contain_text(caption)
-  h.locator('#wpr-ack').click()
-  expect(h.locator('#wpr-ack-'+kind+'-status')).to_contain_text('รับทราบล่าสุด 2026-12-23 06:30')
-  expect(h.locator('#wpr-case-state')).to_contain_text('ตรวจผ่าน' if kind=='unit' else 'ผ่านและรับทราบครบ')
+ expect(y.locator('#wpr-case-state')).to_contain_text('ตรวจเสร็จ')
+ for head, role, text in [(h,'unit','หัวหน้าหน่วย'),(k,'work','หัวหน้างาน')]:
+  expect(head.locator('#wpr-history')).to_contain_text('ตรวจเสร็จ 06:20',timeout=12000)
+  expect(head.locator('#wpr-history')).to_contain_text('คนตรวจทดสอบ')
+  expect(head.get_by_role('link',name='เปิดรูปหลักฐานการตรวจ')).to_have_attribute('href',re.compile('drive.google.com'))
+  expect(head.locator('#wpr-ack')).to_contain_text(text)
+ h.locator('#wpr-ack').click()
+ expect(h.locator('#wpr-ack-unit-status')).to_contain_text('รับทราบแล้ว')
+ expect(h.locator('#wpr-ack-work-status')).to_contain_text('ยังไม่รับทราบ')
+ expect(h.locator('#wpr-case-state')).to_have_text('ตรวจเสร็จ · ผ่าน')
+ expect(k.locator('#wpr-ack-unit-status')).to_contain_text('รับทราบแล้ว',timeout=12000)
  assert not errors,errors
- print('Mobile flow: separate worker, reviewer and each head; notification to exact case, inspection photo, four times and individual acknowledgement.')
+ print('Three separate URLs on mobile: heads see wash but cannot acknowledge before inspection; confirmed results and independent acknowledgements refresh automatically.')

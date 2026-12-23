@@ -51,12 +51,13 @@ test('ตรวจหลังล้างได้เลย แก้ไขแ�
  const fixed=op('fix',1,{owner:'ช่างทดสอบ',done:'2026-12-22',notes:'ปรับบานประตู',evidence:'หลักฐานทดสอบ'});
  a.equal(fixed.state.stage,2);a.equal(fixed.history.at(-1).notes,'ปรับบานประตู');
  a.equal(op('inspect',2,{...check,result:'ผ่าน'}).state.stage,3);
- as('unit');op('unit',3);as('work');a.notEqual(op('work',3).state.label,'ผ่านและรับทราบครบ');
- for(const role of ['unit','work']){as(role);for(const step of [0,1,2])op(role,step);}
- const close=ctx.wpReviewRead(id,2);a.equal(close.state.label,'ผ่านและรับทราบครบ');a.equal(close.history.length,11);
+ const unack=ctx.wpReviewRead(id,2);a.equal(unack.state.label,'ตรวจเสร็จ · ผ่าน');
+ as('unit');a.throws(()=>op('unit',0),/รอผลตรวจ/);a.throws(()=>op('unit',1),/รอผลตรวจ/);
+ const u=op('unit',3);a.equal(u.state.work,false);a.equal(u.state.label,'ตรวจเสร็จ · ผ่าน');
+ as('work');const close=op('work',3);a.equal(close.state.label,'ตรวจเสร็จ · ผ่าน');a.equal(close.history.length,5);
  a.equal(close.history[0].owner,'ช่างเวรทดสอบ');a.equal(close.history[0].due,'2026-12-23');a.equal(close.history[1].done,'2026-12-22');
 });
-test('retry คำขอเดิมไม่สร้างหลักฐานซ้ำ',()=>{const {as,op,sheets}=fixture();as('unit');const req={requestId:'synthetic-idempotency-fixture-42'};op('unit',0,req);op('unit',0,req);a.equal(sheets.length,1);a.equal(sheets[0].rows.length,2);a.equal(JSON.parse(sheets[0].rows[1].at(-1)).length,1);a.throws(()=>op('unit',0),/รับทราบขั้นนี้แล้ว/);});
+test('retry คำขอเดิมไม่สร้างหลักฐานซ้ำ',()=>{const {as,op,sheets}=fixture();as('inspect');op('inspect',0,{method:'ลงพื้นที่',result:'ผ่าน'});as('unit');const req={requestId:'synthetic-idempotency-fixture-42'};op('unit',1,req);op('unit',1,req);a.equal(sheets.length,1);a.equal(sheets[0].rows.length,2);a.equal(JSON.parse(sheets[0].rows[1].at(-1)).length,2);a.throws(()=>op('unit',1),/รับทราบผลตรวจนี้แล้ว/);});
 
 test('LEGACY: notify by Thai date and save only to the exact point row, not a new tab',()=>{
  const {as,op,ctx,sheets,record}=fixture(true);
@@ -67,7 +68,7 @@ test('LEGACY: notify by Thai date and save only to the exact point row, not a ne
  a.equal(op('inspect',0,{method:'ลงพื้นที่',result:'ผ่าน'}).state.stage,1);
  a.deepEqual(rows[1].slice(0,13),fixed);a.deepEqual(rows[2],untouched);
  a.equal(rows.length,3);a.equal(sheets.length,1);
- a.equal(rows[1][13],'ตรวจผ่าน · ยังมีขั้นที่รอรับทราบ');
+ a.equal(rows[1][13],'ตรวจเสร็จ · ผ่าน');
 });
 test('LEGACY: ambiguous duplicate never writes to either row',()=>{
  const {as,op,sheets}=fixture(true,true);as('inspect');
@@ -83,4 +84,11 @@ test('audit requires photo and notification details; photo is linked from the sa
  a.equal(x.history[0].audit.notifyTo,'เวร');a.equal(x.history[0].audit.notifyVia,'แจ้งหน้างาน');a.equal(savedPhotos.size,1);
  a.equal(sheets[0].rows[1].at(-2),'https://drive.google.com/file/d/fixture-photo/view');
  a.equal(sheets[0].rows[2].length,13);
+});
+test('both heads are blocked from acknowledging a wash-only case',()=>{const {as,op,ctx,record}=fixture(true);for(const role of ['unit','work']){as(role);a.equal(ctx.wpReviewRead(record,2).state.label,'รอตรวจหลังล้าง');a.throws(()=>op(role,0),/รอผลตรวจ/);}});
+
+test('head acknowledgement keeps the role and timestamp without name or email',()=>{
+ const {as,op,sheets}=fixture(true);as('inspect');op('inspect',0,{method:'ลงพื้นที่',result:'ผ่าน'});
+ as('unit');const response=op('unit',1);
+ const row=JSON.parse(sheets[0].rows[1].at(-1)).at(-1);a.equal(row[4],'unit');a.equal(response.history.at(-1).actor,'');a.ok(response.history.at(-1).at);
 });

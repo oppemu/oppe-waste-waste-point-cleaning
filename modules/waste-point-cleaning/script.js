@@ -1,59 +1,3 @@
-async function compressImageToUnder1MB(file, maxBytes = 1024 * 1024) {
-    const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
-
-    const img = await new Promise((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = reject;
-        image.src = dataUrl;
-    });
-
-    const maxDim = 800;
-    let scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-    let quality = 0.82;
-    let blob = null;
-
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    for (let i = 0; i < 8; i++) {
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-        blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
-        if (blob && blob.size <= maxBytes) break;
-
-        if (quality > 0.35) {
-            quality -= 0.1;
-        } else {
-            scale *= 0.8;
-        }
-    }
-
-    if (!blob || blob.size > maxBytes) throw new Error("รูปใหญ่เกินไป กรุณาเลือกใหม่");
-
-    const base64 = await new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(String(r.result).split(",")[1]);
-        r.onerror = reject;
-        r.readAsDataURL(blob);
-    });
-
-    return {
-        fileName: file.name.replace(/\.[^.]+$/, "") + ".jpg",
-        mimeType: "image/jpeg",
-        base64,
-        sizeKB: Math.round((blob ? blob.size : 0) / 1024)
-    };
-}
-
 document.addEventListener("DOMContentLoaded", () => {
     const stations = (typeof CONFIG !== "undefined" && Array.isArray(CONFIG.STATIONS))
         ? CONFIG.STATIONS
@@ -102,7 +46,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const cleaningResultGroup = document.getElementById("cleaningResultGroup");
 
     const accountStatus = document.getElementById("wp-account");
-    const accountCheck = document.getElementById("wp-account-check");
     const saveStatus = document.getElementById("wp-save-status");
     const reason = document.getElementById("wp-reason");
     const reasonGroup = document.getElementById("wp-reason-group");
@@ -114,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     async function verifyAccount() {
         if(sending||checking)return;
-        checking=true;proof="";submitBtn.disabled=true;accountCheck && (accountCheck.disabled=true);operatorNameInput.value="";
+        checking=true;proof="";submitBtn.disabled=true;operatorNameInput.value="";
         accountStatus.textContent="กำลังเปิดฟอร์ม…";
         try {
             const result=await WastePointRelay.request({action:"wastePointFormAccess",draftId:requestId});
@@ -125,9 +68,8 @@ document.addEventListener("DOMContentLoaded", () => {
             submitBtn.disabled=false;
         } catch(err) {
             accountStatus.textContent=err.message || "กรุณาลงชื่อเข้าใช้บัญชีมหิดล";
-        } finally { checking=false;accountCheck && (accountCheck.disabled=false); }
+        } finally { checking=false;submitBtn.disabled=false; }
     }
-    accountCheck?.addEventListener("click",()=>void verifyAccount());
     let selectedStations = [];
     let selectedCleaningResult = "";
     let selectedCoworkers = [];
@@ -400,22 +342,9 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     document.getElementById("wp-next").addEventListener("click",()=>{ if(selectedStations.length)step(true); });
     document.getElementById("wp-back").addEventListener("click",()=>step(false));
-    for (const [button,review] of [["wp-open-field",false],["wp-open-review",true]]) {
-        document.getElementById(button).addEventListener("click",()=>{
-            if(sending)return;
-            form.hidden = review;
-            document.getElementById("wpr").hidden = !review;
-            document.getElementById(button).setAttribute("aria-current","step");
-            document.getElementById(review ? "wp-open-field" : "wp-open-review").removeAttribute("aria-current");
-            const heading = review ? "wpr-title" : document.getElementById("wp-field-detail").hidden ? "wp-pick-title" : "wp-field-title";
-            document.getElementById(heading).focus({preventScroll:true});
-            window.scrollTo({top:0,behavior:"instant"});
-        });
-    }
-
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!proof || sending || submitBtn.disabled) return;
+        if (sending || checking || submitBtn.disabled) return;
         if (!selectedStations.length || !workDateInput.value || !workTimeInput.value || !workEndTime.value || !selectedCleaningResult) {
             saveStatus.textContent="เลือกจุด วันที่ เวลาเริ่ม–เสร็จ และผลการทำความสะอาดให้ครบ";
             return;
@@ -429,13 +358,14 @@ document.addEventListener("DOMContentLoaded", () => {
             saveStatus.textContent=selectedPhotoJobs.some(([,job])=>job.pending)?"รอให้ระบบเตรียมรูปเสร็จก่อนบันทึก":"มีรูปที่แนบไม่ได้ กรุณาเลือกไฟล์ใหม่ก่อนบันทึก";
             return;
         }
+        if (!proof) {await verifyAccount();if (!proof)return;}
         const picture = x => x ? {mimeType:x.mimeType,base64:x.base64} : null;
         const sites = selectedStations.map(name=>{
             const x=stationDetailsMap[name];
             return {id:Number(name.split(" ")[0]),pickup:x.collectStatus,before:picture(x.beforePhoto),after:picture(x.afterPhoto),
                     original:{overflow:x.garbageOverflow,water:x.stagnantWater,odor:x.odorPest}};
         });
-        const payload={type:"clean",payloadVersion:2,requestId,workDate:workDateInput.value,workTime:workTimeInput.value,workEndTime:workEndTime.value,
+        const payload={type:"clean",payloadVersion:2,requestId,workDate:workDateInput.value,workTime:workTimeInput.value,workEndTime:workEndTime.value,workNotes:document.getElementById("workNotes").value.trim(),
                        cleaning:selectedCleaningResult,reason:reason.value.trim(),originalCrew:selectedCoworkers.slice(),sites};
         sending=true;form.setAttribute("aria-busy","true");submitBtn.textContent="กำลังบันทึก…";
         saveStatus.textContent="รอระบบยืนยันการบันทึก";
@@ -448,7 +378,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const message="บันทึกแล้ว "+receipt.siteCount+" จุด · เลขบันทึก "+receipt.id;
             saveStatus.textContent=message;
             document.getElementById("wp-receipt").textContent=message;
-            if(selectedCleaningResult===cleared)document.dispatchEvent(new CustomEvent("wp-wash-saved",{detail:{id:receipt.id,sites}}));
+
             successPopup.classList.remove("hidden");
         } catch (err) {
             saveStatus.textContent=(err?.message || "ยังยืนยันผลไม่ได้")+" ข้อมูลเดิมยังอยู่";
@@ -456,14 +386,16 @@ document.addEventListener("DOMContentLoaded", () => {
         } finally {
             inputs.forEach(x=>x.disabled=false);
             sending=false;form.removeAttribute("aria-busy");
-            submitBtn.disabled=!proof||!successPopup.classList.contains("hidden");submitBtn.textContent="บันทึกข้อมูล";
+            submitBtn.disabled=!successPopup.classList.contains("hidden");submitBtn.textContent="บันทึกข้อมูล";
         }
     });
 
     successPopup.addEventListener("click", function (e) {
         if (e.target === successPopup || e.target.closest(".popup-content")) {
             successPopup.classList.add("hidden");
+            const priorName=operatorNameInput.value;
             form.reset();
+            operatorNameInput.value=priorName;
             step(false);
 
             selectedStations = [];
@@ -488,13 +420,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
             requestId=crypto.randomUUID();
             proof="";
-            void verifyAccount();
 
             renderStationButtons();
             renderSelectedStationDetails();
             renderCleaningResultButtons();
 
-            submitBtn.disabled = true;
+            submitBtn.disabled = false;
             submitBtn.textContent = "บันทึกข้อมูล";
             window.scrollTo({ top: 0, behavior: "smooth" });
         }

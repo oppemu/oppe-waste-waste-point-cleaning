@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>หัวหน้ารับทราบผลตรวจจุดพักขยะ</title>
     <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=mu-audit-2">
+    <link rel="stylesheet" href="style.css?v=mu-split-1">
 </head>
 <body data-view="lead">
     <main class="container wp-shell">
@@ -17,8 +17,8 @@
         <h1>ดูการปฏิบัติงาน</h1>
         <p class="wp-hint">เปิดเคสเพื่อดูรูป หลักฐาน เวลา และไทม์ไลน์ ก่อนกดรับทราบในบทบาทของคุณ</p>
 <section id="wpr" aria-labelledby="wpr-title" class="wp-lead-view">
-  <h2 id="wpr-title" tabindex="-1">รายการรอรับทราบ</h2>
-  <p class="wp-hint">เลือกจุด แล้วใช้เลขบันทึกของคนหน้างานเพื่อเปิดรายการเดิม</p>
+  <h2 id="wpr-title" tabindex="-1">งานจุดพักขยะ</h2>
+  <p class="wp-hint">ดูงานล้างได้ทันที กดรับทราบได้เมื่อมีผลตรวจแล้ว ไม่ต้องรออีกหัวหน้ากด</p>
   <section class="wp-feed" aria-labelledby="wp-feed-title">
     <div class="wp-feed-head"><h3 id="wp-feed-title">ล้างเสร็จวันนี้</h3><button type="button" id="wp-feed-refresh">รีเฟรช</button></div>
     <p id="wp-feed-alert" role="status" aria-live="polite" hidden></p>
@@ -36,19 +36,19 @@
   <p id="wpr-status" role="status" aria-live="polite"></p>
   <section id="wpr-record" hidden>
     <div class="wp-case-summary"><small>เคสตรวจหลังล้าง</small><h3 id="wpr-location"></h3><p id="wpr-base"></p>
-    <p id="wpr-case-state" class="wp-case-state"></p>
+    <p id="wpr-case-state" class="wp-case-state"></p><p id="wpr-wash-detail" hidden></p>
     <dl id="wpr-wash-times" class="wp-time-grid"></dl></div>
     <div class="wp-photo-links"><a id="wpr-before" hidden target="_blank" rel="noopener noreferrer">รูปก่อนล้าง</a><a id="wpr-photo" hidden target="_blank" rel="noopener noreferrer">รูปหลังล้าง</a></div>
     <div class="wp-ack-box"><h4>การรับทราบของหัวหน้า</h4><ul class="wp-ack-roles"><li id="wpr-ack-unit-status"></li><li id="wpr-ack-work-status"></li></ul><p id="wpr-acks"></p></div><h4>ไทม์ไลน์ของเคส</h4><ol id="wpr-history"></ol>
-    <label id="wpr-ack-stage-wrap" hidden>เลือกขั้นที่จะรับทราบ <select id="wpr-ack-stage"></select></label>
+    <select id="wpr-ack-stage" aria-label="ผลตรวจล่าสุดที่จะรับทราบ" hidden></select>
     <button id="wpr-ack" type="button" hidden>รับทราบ</button>
   </section>
 </section>
         </div>
     </main>
-    <script src="config.js?v=mu-audit-2"></script>
-    <script src="relay.js?v=mu-audit-2"></script>
-    <script src="review.js?v=mu-audit-2"></script>
-    <script src="feed.js?v=mu-audit-2"></script>
+    <script src="config.js?v=mu-split-1"></script>
+    <script src="relay.js?v=mu-split-1"></script>
+    <script src="review.js?v=mu-split-1"></script>
+    <script src="feed.js?v=mu-split-1"></script>
 </body>
 </html>

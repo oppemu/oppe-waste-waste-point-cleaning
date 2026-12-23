@@ -2,11 +2,11 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const review=$('wpr'), list=$('wp-feed-list'), status=$('wp-feed-status'), alert=$('wp-feed-alert'), refresh=$('wp-feed-refresh');
-  let timer, running=false, stopped=false, day='', signature='', seen=new Set(), failures=0;
+  let timer, running=false, stopped=false, day='', signature='', seen=new Set(), versions=new Map(), failures=0;
   const active=()=>!review.hidden&&!document.hidden;
   const schedule=ms=>{clearTimeout(timer);if(active()&&!stopped)timer=setTimeout(poll,ms);};
   function clear(){
-    list.replaceChildren();alert.hidden=true;alert.textContent='';signature='';day='';seen=new Set();
+    list.replaceChildren();alert.hidden=true;alert.textContent='';signature='';day='';seen=new Set();versions=new Map();
   }
   function render(x){
     if(x?.allowed!==true){stopped=true;clear();status.textContent='บัญชีนี้ไม่มีสิทธิ์ดูรายการล้าง';return;}
@@ -20,7 +20,15 @@
     const nextSignature=JSON.stringify(items);
     const key=i=>i.id+':'+i.site;
     const fresh=signature?items.filter(i=>!seen.has(key(i))):[];
-    items.forEach(i=>seen.add(key(i)));
+    const changed=items.filter(i=>versions.has(key(i))&&versions.get(key(i))!==i.version);
+    for(const i of items){
+      seen.add(key(i));
+      if(versions.has(key(i))&&versions.get(key(i))!==i.version&&review.dataset.caseKey===key(i)&&document.body.dataset.view==='lead'){
+        if(review.getAttribute('aria-busy')==='true')continue;
+        document.dispatchEvent(new CustomEvent('wp-feed-case-changed',{detail:{id:i.id,site:i.site}}));
+      }
+      versions.set(key(i),i.version);
+    }
     if(nextSignature!==signature){
       signature=nextSignature;
       const focused=document.activeElement?.dataset?.key;
@@ -28,13 +36,14 @@
         const li=document.createElement('li'), b=document.createElement('button');
         const name=CONFIG.STATIONS.find(n=>Number(n.split(' ')[0])===i.site);
         b.type='button';b.dataset.key=key(i);
-        b.textContent=[name,i.time?i.time+' น.':'','เปิดตรวจ'].filter(Boolean).join(' · ');
+        b.textContent=[name,i.time?'ล้างเสร็จ '+i.time+' น.':'',i.status||'รอตรวจหลังล้าง',i.reviewEnd?'ตรวจเสร็จ '+i.reviewEnd+' น.':'',document.body.dataset.view==='lead'?'ดูเคส':'เปิดตรวจ'].filter(Boolean).join(' · ');
         b.addEventListener('click',()=>{if(review.getAttribute('aria-busy')==='true')return;alert.hidden=true;alert.textContent='';document.dispatchEvent(new CustomEvent('wp-feed-open',{detail:{id:i.id,site:i.site}}));});
         li.append(b);return li;
       }));
       if(focused) Array.from(list.querySelectorAll('button')).find(b=>b.dataset.key===focused)?.focus({preventScroll:true});
     }
     if(fresh.length){alert.hidden=false;alert.textContent='มีรายงานล้างเสร็จใหม่ '+fresh.length+' จุด';}
+    else if(changed.length&&document.body.dataset.view==='lead'){alert.hidden=false;alert.textContent='มีผลตรวจหรือการรับทราบอัปเดต '+changed.length+' รายการ';}
     status.textContent=items.length?'รายการล่าสุด '+items.length+' จุด · อัปเดตอัตโนมัติเมื่อเปิดหน้านี้':'ยังไม่มีรายงานล้างเสร็จของวันนี้';
   }
   async function poll(){
@@ -54,9 +63,6 @@
     }finally{running=false;refresh.disabled=false;schedule(failures?Math.min(60000,8000*2**Math.min(failures,3)):8000);}
   }
   refresh.addEventListener('click',()=>{stopped=false;void poll();});
-  $('wp-open-review')?.addEventListener('click',()=>{stopped=false;setTimeout(poll,0);});
-  $('wp-open-field')?.addEventListener('click',()=>clearTimeout(timer));
   document.addEventListener('visibilitychange',()=>active()?void poll():clearTimeout(timer));
-  if(document.body.dataset.view==='lead')document.addEventListener('DOMContentLoaded',()=>void poll());
-  document.addEventListener('wp-wash-saved',()=>{if(active())void poll();});
+  if(['lead','checker'].includes(document.body.dataset.view))document.addEventListener('DOMContentLoaded',()=>void poll());
 })();

@@ -59,7 +59,7 @@
     el('find').hidden=!el('site').value;
     pointLabel.textContent=selected?.value ? selected.textContent : '';
     if(!current || String(current.base.site)!==id){
-      current=null;pending=null;el('record').hidden=true;
+      current=null;pending=null;delete root.dataset.caseKey;el('record').hidden=true;
       resetForm();say('');
     }
     if(focus && !el('find').hidden)el('id').focus();
@@ -75,7 +75,9 @@
     current = x;
     el('record').hidden = false;
     el('location').textContent = 'จุด ' + base.site + ' · ' + base.location;
-    el('base').textContent = [base.id, base.date, base.time, base.operator].join(' · ');
+    el('base').textContent = [base.id, base.date, base.operator].join(' · ');
+    el('wash-detail').textContent=base.washDetails?'รายละเอียดงานล้าง: '+base.washDetails:'';
+    el('wash-detail').hidden=!base.washDetails;
     trustedLink(el('photo'),base.photo);trustedLink(el('before'),base.before);
     const parts=[['เริ่มล้าง',base.washStart],['ล้างเสร็จ',base.washEnd]];
     el('wash-times').replaceChildren(...parts.map(([k,v])=>{
@@ -84,19 +86,17 @@
     }));
     const steps=state.steps||[{stage:state.stage,event:state.stage?'inspect':'wash',unit:state.unit,work:state.work}];
     const title=s=>s.event==='wash'?'หลังล้าง':s.event==='fix'?'หลังบันทึกแก้ไข':'หลังตรวจ';
-    const missing=steps.filter(s=>!s.unit||!s.work);
-    el('acks').textContent=missing.length?'รอรับทราบ '+missing.length+' ขั้น: '+missing.map(s=>title(s)+' (ขั้น '+(s.stage+1)+')').join(', '):'หัวหน้าทั้งสองรับทราบครบทุกขั้นที่บันทึกแล้ว';
+    const latestCheck=steps.filter(s=>s.event==='inspect').at(-1);
+    el('acks').textContent=latestCheck?'การรับทราบเป็นคนละส่วน ไม่บล็อกการตรวจหรือแก้ไข':'ยังไม่เปิดให้รับทราบ · รอคนตรวจบันทึกผล';
     for (const key of ['unit','work']) {
-      const left=steps.filter(s=>!s[key]).length;
-      const latest=history.filter(h=>h.event===key).at(-1);
-      el('ack-'+key+'-status').textContent=[roles[key],left?'รอรับทราบ '+left+' ขั้น':'รับทราบครบแล้ว',latest?'รับทราบล่าสุด '+latest.at:''].filter(Boolean).join(' · ');
+      const ack=latestCheck&&history.find(h=>h.event===key&&h.stage===latestCheck.stage);
+      el('ack-'+key+'-status').textContent=!latestCheck?'รอผลตรวจ · '+roles[key]:roles[key]+(ack?'รับทราบแล้ว':'ยังไม่รับทราบ');
     }
-    const todo=leadMode()&&['unit','work'].includes(role)?steps.filter(s=>!s[role]):[];
-    el('ack-stage').replaceChildren(...todo.map(s=>new Option(title(s)+' (ขั้น '+(s.stage+1)+')',String(s.stage))));
-    el('ack-stage-wrap').hidden=!todo.length;
+    const todo=leadMode()&&latestCheck&&['unit','work'].includes(role)&&!latestCheck[role]?[latestCheck]:[];
+    el('ack-stage').replaceChildren(...todo.map(s=>new Option('ผลตรวจล่าสุด',String(s.stage))));
     el('history').replaceChildren(...[{event:"wash",at:[base.date,base.time].filter(Boolean).join(" "),result:"คนหน้างานบันทึกว่าล้างเสร็จ"},...history].map(h=>{
       const item=document.createElement('li');
-      item.textContent = [h.at, roles[h.event] || '', h.result || (h.event==='fix'?'แก้ไขแล้ว':'รับทราบ'), h.method, h.notes, h.owner?'ผู้รับผิดชอบ/ผู้แก้ไข: '+h.owner:'', h.due?'กำหนด '+h.due:'', h.done?'แก้เสร็จ '+h.done:'', h.audit?.reviewDate, h.audit?.reviewStart?'เริ่มตรวจ '+h.audit.reviewStart:null, h.audit?.reviewEnd?'ตรวจเสร็จ '+h.audit.reviewEnd:null, h.audit?.notified, h.audit?.notifyTo, h.audit?.notifyAt, h.audit?.notifyVia, h.evidence, h.repair].filter(Boolean).join(' · ');
+      item.textContent = [h.at, roles[h.event] || '', h.result || (h.event==='fix'?'แก้ไขแล้ว':'รับทราบ'), h.actor, h.method, h.notes, h.owner?'ผู้รับผิดชอบ/ผู้แก้ไข: '+h.owner:'', h.due?'กำหนด '+h.due:'', h.done?'แก้เสร็จ '+h.done:'', h.audit?.reviewDate, h.audit?.reviewStart?'เริ่มตรวจ '+h.audit.reviewStart:null, h.audit?.reviewEnd?'ตรวจเสร็จ '+h.audit.reviewEnd:null, h.audit?.notified, h.audit?.notifyTo, h.audit?.notifyAt, h.audit?.notifyVia, h.evidence, h.repair].filter(Boolean).join(' · ');
       if(h.audit?.checklist){
         const more=document.createElement('details'), title=document.createElement('summary'), content=document.createElement('ul');
         title.textContent='ดูเช็กลิสต์ที่บันทึก';
@@ -118,6 +118,7 @@
     el('ack').textContent='รับทราบในฐานะ'+(roles[role]||'');
     if(!leadMode())updateCorrective();
     el('case-state').textContent=state.label;
+    root.dataset.caseKey=base.id+':'+base.site;
     say(state.label);
   }
   async function run(task) {
@@ -193,8 +194,9 @@
     el('find').requestSubmit();
     el('find').scrollIntoView({block:'start',behavior:'instant'});
   });
-  document.addEventListener('wp-wash-saved',ev=>{
-    el('id').value=ev.detail.id;
-    choosePoint(ev.detail.sites.length===1 ? String(ev.detail.sites[0].id) : '');
+  document.addEventListener('wp-feed-case-changed',ev=>{
+    const {id,site}=ev.detail;
+    if(!leadMode()||busy||!current||current.base.id!==id||current.base.site!==site)return;
+    run(async()=>render(await rpc('read',id,site)));
   });
 })();

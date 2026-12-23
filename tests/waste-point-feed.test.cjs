@@ -18,5 +18,5 @@ test('today, successful, valid ID and site; duplicate rows do not create repeat 
  const p={type:'clean',cleaning:yes,workDate:t,workTime:'05:01',sites:[{id:2},{id:4}]};
  h.publish(p,{ok:false,id:a,siteCount:2});assert.equal(h.call().items.length,0);
  h.publish(p,{ok:true,id:a,siteCount:2});h.publish(p,{ok:true,id:a,siteCount:2});
- assert.deepEqual(h.call(),{allowed:true,role:'inspect',day:t,items:h.make()});assert.equal(h.reads(),0);
+ assert.deepEqual(h.call(),{allowed:true,role:'inspect',day:t,items:h.make().map(x=>({...x,version:0,state:'wash',status:'รอตรวจหลังล้าง'}))});assert.equal(h.reads(),0);
 });

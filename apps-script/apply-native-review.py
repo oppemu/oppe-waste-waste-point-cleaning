@@ -28,7 +28,7 @@ def patch_main(s):
         return {ok:true,result:receipt};""")
 
 def patch_point(s):
-    s=once(s,"seen.add(s.id);return {id:s.id,pickup:s.pickup||''};","seen.add(s.id);return {id:s.id,pickup:s.pickup||'',...(p.type==='clean'&&s.original!=null&&p.originalCrew!=null?{original:wpOriginalSite_(s,p.originalCrew,p.workTime,p.workEndTime)}:{})};")
+    s=once(s,"seen.add(s.id);return {id:s.id,pickup:s.pickup||''};","seen.add(s.id);return {id:s.id,pickup:s.pickup||'',...(p.type==='clean'&&s.original!=null&&p.originalCrew!=null?{original:wpOriginalSite_(s,p.originalCrew,p.workTime,p.workEndTime,p.workNotes)}:{})};")
     s=once(s,"s.pickup,p.staff,...p.checks,p.cleaning","s.pickup,p.staff,...wpOriginalChecks_(s,p.checks),p.cleaning")
     return once(s,"images.after||'',p.evidence].map(wastePointSheetText_)","images.after||'',wpOriginalEvidence_(s,p.evidence)].map(wastePointSheetText_)")
 
