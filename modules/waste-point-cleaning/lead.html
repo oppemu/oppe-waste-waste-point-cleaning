@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>หัวหน้ารับทราบผลตรวจจุดพักขยะ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=mu-audit-2">
+</head>
+<body data-view="lead">
+    <main class="container wp-shell">
+        <header class="wp-header">
+          <span class="wp-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c1-6 5-10 11-13M6 16C3 8 10 4 20 4c0 8-4 15-14 12Z"/></svg></span>
+          <div><div class="wp-brand">MU <em>Waste</em></div><small>กองกายภาพและสิ่งแวดล้อม · มหาวิทยาลัยมหิดล</small></div>
+        </header>
+        <div class="wp-body">
+        <h1>ดูการปฏิบัติงาน</h1>
+        <p class="wp-hint">เปิดเคสเพื่อดูรูป หลักฐาน เวลา และไทม์ไลน์ ก่อนกดรับทราบในบทบาทของคุณ</p>
+<section id="wpr" aria-labelledby="wpr-title" class="wp-lead-view">
+  <h2 id="wpr-title" tabindex="-1">รายการรอรับทราบ</h2>
+  <p class="wp-hint">เลือกจุด แล้วใช้เลขบันทึกของคนหน้างานเพื่อเปิดรายการเดิม</p>
+  <section class="wp-feed" aria-labelledby="wp-feed-title">
+    <div class="wp-feed-head"><h3 id="wp-feed-title">ล้างเสร็จวันนี้</h3><button type="button" id="wp-feed-refresh">รีเฟรช</button></div>
+    <p id="wp-feed-alert" role="status" aria-live="polite" hidden></p>
+    <p id="wp-feed-status" class="wp-hint">กำลังรอเปิดหน้าคนไปตรวจ</p>
+    <ul id="wp-feed-list"></ul>
+  </section>
+  <p class="wp-hint">หรือค้นด้วยจุดและเลขบันทึก</p>
+  <div id="wp-review-points" class="vertical-choice-group" aria-label="เลือกจุดที่จะตรวจ"></div>
+  <form id="wpr-find" hidden>
+    <p id="wp-review-point-label" class="wp-selected-point"></p>
+    <label>เลขบันทึกการล้าง <input id="wpr-id" name="record" required maxlength="35" pattern="WP-[0-9a-fA-F]{32}" placeholder="WP-…"></label>
+    <select id="wpr-site" aria-label="จุดพักขยะ" hidden></select>
+    <button>เปิดรายการ</button>
+  </form>
+  <p id="wpr-status" role="status" aria-live="polite"></p>
+  <section id="wpr-record" hidden>
+    <div class="wp-case-summary"><small>เคสตรวจหลังล้าง</small><h3 id="wpr-location"></h3><p id="wpr-base"></p>
+    <p id="wpr-case-state" class="wp-case-state"></p>
+    <dl id="wpr-wash-times" class="wp-time-grid"></dl></div>
+    <div class="wp-photo-links"><a id="wpr-before" hidden target="_blank" rel="noopener noreferrer">รูปก่อนล้าง</a><a id="wpr-photo" hidden target="_blank" rel="noopener noreferrer">รูปหลังล้าง</a></div>
+    <div class="wp-ack-box"><h4>การรับทราบของหัวหน้า</h4><ul class="wp-ack-roles"><li id="wpr-ack-unit-status"></li><li id="wpr-ack-work-status"></li></ul><p id="wpr-acks"></p></div><h4>ไทม์ไลน์ของเคส</h4><ol id="wpr-history"></ol>
+    <label id="wpr-ack-stage-wrap" hidden>เลือกขั้นที่จะรับทราบ <select id="wpr-ack-stage"></select></label>
+    <button id="wpr-ack" type="button" hidden>รับทราบ</button>
+  </section>
+</section>
+        </div>
+    </main>
+    <script src="config.js?v=mu-audit-2"></script>
+    <script src="relay.js?v=mu-audit-2"></script>
+    <script src="review.js?v=mu-audit-2"></script>
+    <script src="feed.js?v=mu-audit-2"></script>
+</body>
+</html>

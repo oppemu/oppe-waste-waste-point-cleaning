@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ตรวจและล้างจุดพักขยะ</title>
     <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=mu-feed-1">
+    <link rel="stylesheet" href="style.css?v=mu-audit-2">
 </head>
 <body>
     <main class="container wp-shell">
@@ -31,8 +31,8 @@
                 <button type="button" id="wp-back" class="wp-back">‹ กลับไปเลือกจุด</button>
                 <h2 class="section-title" id="wp-field-title" tabindex="-1">บันทึกการล้าง</h2>
                 <p id="wp-selection" class="wp-hint"></p>
-                <p id="wp-account" role="status" aria-live="polite"></p>
-                <button type="button" id="wp-account-check" class="choice-btn">ตรวจบัญชีมหิดล</button>
+                <p id="wp-account" class="wp-hint" role="status" aria-live="polite"></p>
+                
                 <div class="wp-datetime">
                 <div class="form-group">
                     <label for="workDate">วันที่ปฏิบัติงาน</label>
@@ -40,10 +40,14 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="workTime">เวลาปฏิบัติงาน</label>
+                    <label for="workTime">เวลาเริ่มล้าง</label>
                     <input type="time" id="workTime">
                 </div>
 
+                <div class="form-group">
+                    <label for="workEndTime">เวลาล้างเสร็จ</label>
+                    <input type="time" id="workEndTime">
+                </div>
                 </div>
                 <div class="form-group autocomplete-container">
                     <label for="operatorName">ผู้ปฏิบัติงาน</label>
@@ -81,6 +85,7 @@
         </form>
 <section id="wpr" aria-labelledby="wpr-title" hidden>
   <h2 id="wpr-title" tabindex="-1">ตรวจหลังล้าง</h2>
+  <a id="wp-head-link" class="wp-head-link" href="lead.html">ดูการปฏิบัติงาน</a>
   <p class="wp-hint">เลือกจุด แล้วใช้เลขบันทึกของคนหน้างานเพื่อเปิดรายการเดิม</p>
   <section class="wp-feed" aria-labelledby="wp-feed-title">
     <div class="wp-feed-head"><h3 id="wp-feed-title">ล้างเสร็จวันนี้</h3><button type="button" id="wp-feed-refresh">รีเฟรช</button></div>
@@ -98,19 +103,37 @@
   </form>
   <p id="wpr-status" role="status" aria-live="polite"></p>
   <section id="wpr-record" hidden>
-    <h3 id="wpr-location"></h3><p id="wpr-base"></p>
-    <a id="wpr-photo" hidden target="_blank" rel="noopener noreferrer">เปิดรูปหลังล้าง</a>
-    <div class="wp-ack-box"><h4>การรับทราบของหัวหน้า</h4><ul class="wp-ack-roles"><li id="wpr-ack-unit-status"></li><li id="wpr-ack-work-status"></li></ul><p id="wpr-acks"></p></div><ol id="wpr-history"></ol>
+    <div class="wp-case-summary"><small>เคสตรวจหลังล้าง</small><h3 id="wpr-location"></h3><p id="wpr-base"></p>
+    <p id="wpr-case-state" class="wp-case-state"></p>
+    <dl id="wpr-wash-times" class="wp-time-grid"></dl></div>
+    <div class="wp-photo-links"><a id="wpr-before" hidden target="_blank" rel="noopener noreferrer">รูปก่อนล้าง</a><a id="wpr-photo" hidden target="_blank" rel="noopener noreferrer">รูปหลังล้าง</a></div>
+    <div class="wp-ack-box"><h4>การรับทราบของหัวหน้า</h4><ul class="wp-ack-roles"><li id="wpr-ack-unit-status"></li><li id="wpr-ack-work-status"></li></ul><p id="wpr-acks"></p></div><h4>ไทม์ไลน์ของเคส</h4><ol id="wpr-history"></ol>
     <label id="wpr-ack-stage-wrap" hidden>เลือกขั้นที่จะรับทราบ <select id="wpr-ack-stage"></select></label>
     <form id="wpr-check" hidden>
+      <div class="wp-time-grid">
+        <label>วันที่ตรวจ <input name="reviewDate" type="date" required></label>
+        <label>เวลาเริ่มตรวจ <input name="reviewStart" type="time" required></label>
+        <label>เวลาตรวจเสร็จ <input name="reviewEnd" type="time" required></label>
+      </div>
       <label>วิธีตรวจ <select name="method" required><option>ลงพื้นที่</option><option>ตรวจผ่าน CCTV</option><option>ลงพื้นที่และตรวจผ่าน CCTV</option></select></label>
+      <fieldset class="wp-audit-list"><legend>เช็กลิสต์ตรวจหลังล้าง</legend><div id="wpr-audit-items"></div></fieldset>
+      <label>รูปหลักฐานที่ถ่ายตอนตรวจ (อย่างน้อย 1 รูป)
+        <input id="wpr-inspection-photo" name="inspectionPhoto" type="file" accept="image/*" required>
+      </label>
+      <p class="wp-hint">ถ้าพบปัญหา ให้ถ่ายจุดที่พบให้เห็นชัด รูปตรวจซ้ำต้องเป็นรูปจากรอบตรวจซ้ำ</p>
       <label>ผลตรวจ <select name="result" required><option>ผ่าน</option><option>ต้องแก้ไข</option></select></label>
-      <label>ข้อสังเกตหรือข้อเสนอแนะ <textarea name="notes" maxlength="1000"></textarea></label>
+      <label>สิ่งที่พบ / สิ่งที่ต้องแก้ไข <textarea name="notes" maxlength="1000"></textarea></label>
       <label>หลักฐานหรือเลขอ้างอิง <input name="evidence" maxlength="500"></label>
       <label>เลขแจ้งซ่อม (ถ้ามี) <input name="repair" maxlength="100"></label>
       <div id="wpr-corrective-fields" hidden>
         <label>ผู้รับผิดชอบแก้ไข <input name="owner" maxlength="120"></label>
         <label>กำหนดแก้ไขเสร็จ <input name="due" type="date"></label>
+        <label>สถานะแจ้งปัญหา <select name="notified"><option value="">เลือกสถานะ</option><option>แจ้งแล้ว</option><option>ยังไม่ได้แจ้ง</option></select></label>
+        <div id="wpr-notification-fields" hidden>
+          <label>แจ้งใคร / หน่วยงานไหน <input name="notifyTo" maxlength="120"></label>
+          <label>วันและเวลาที่แจ้ง <input name="notifyAt" type="datetime-local"></label>
+          <label>ช่องทาง <select name="notifyVia"><option value="">เลือกช่องทาง</option><option>แจ้งหน้างาน</option><option>โทรศัพท์</option><option>แชต</option><option>หนังสือ / ระบบแจ้งซ่อม</option><option>อื่น ๆ</option></select></label>
+        </div>
       </div>
       <button>บันทึกผลตรวจ</button>
     </form>
@@ -147,10 +170,10 @@
         </div>
     </div>
 
-    <script src="config.js?v=mu-feed-1"></script>
-    <script src="relay.js?v=mu-feed-1"></script>
-    <script src="review.js?v=mu-feed-1"></script>
-    <script src="script.js?v=mu-feed-1"></script>
-    <script src="feed.js?v=mu-feed-1"></script>
+    <script src="config.js?v=mu-audit-2"></script>
+    <script src="relay.js?v=mu-audit-2"></script>
+    <script src="review.js?v=mu-audit-2"></script>
+    <script src="script.js?v=mu-audit-2"></script>
+    <script src="feed.js?v=mu-audit-2"></script>
 </body>
 </html>

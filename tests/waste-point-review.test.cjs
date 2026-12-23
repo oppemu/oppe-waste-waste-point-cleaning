@@ -23,15 +23,18 @@ function fixture(legacy=false,duplicate=false){
  }
  const book={getSheets:()=>sheets,getSheetByName:n=>sheets.find(s=>s.name===n),insertSheet:n=>{const s=sheet(8,n,[]);sheets.push(s);return s;}};
  let email, lock=false;
+ const notice={};const savedPhotos=new Map();
  const ctx=vm.createContext({WASTE_POINT:{workbookId:'test',sheetId:7,sites:{2:'จุดสอง',4:'จุดสี่'},headers:baseHeaders},wastePointIdentity_:()=>email,wastePointSheetText_:s=>typeof s==='string'&&/^[=+@-]/.test(s)?"'"+s:s,
  wastePointText_:(s,m,r)=>{s=String(s||'').trim();if(s.length>m||(r&&!s))throw Error('ข้อมูลไม่ครบ');return s;},
- PropertiesService:{getScriptProperties:()=>({getProperty:()=>JSON.stringify(roleMap)})},
- SpreadsheetApp:{openById:()=>book,flush(){}},Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(algo,v)=>Array.from(crypto.createHash(algo).update(v).digest()),formatDate:(d,t,f)=> f==='yyyy-MM-dd'?'2026-12-22':'2026-12-22 09:00:00'},wastePointDate_:v=>/^20\d{2}-\d{2}-\d{2}$/.test(v),
+ PropertiesService:{getScriptProperties:()=>({getProperty:(k)=>k==='WP_REVIEW_ROLES'?JSON.stringify(roleMap):k==='WP_REVIEW_PHOTO_FOLDER_ID'?'fixture-photo':notice[k],setProperty:(k,v)=>{notice[k]=v;}})},
+ DriveApp:{getFolderById:()=>({getFilesByName:name=>({hasNext:()=>savedPhotos.has(name),next:()=>savedPhotos.get(name)}),createFile:({name})=>{
+ const f={getUrl:()=> 'https://drive.google.com/file/d/fixture-photo/view'};savedPhotos.set(name,f);return f;
+ }})},SpreadsheetApp:{openById:()=>book,flush(){}},Utilities:{base64Decode:b=>Array.from(Buffer.from(b,'base64')),newBlob:(_bytes,_mime,name)=>({name}),DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(algo,v)=>Array.from(crypto.createHash(algo).update(v).digest()),formatDate:(d,t,f)=> f==='yyyy-MM-dd'?'2026-12-22':f.includes('HH:mm')?'2026-12-22T09:00':'2026-12-22 09:00:00'},wastePointDate_:v=>/^20\d{2}-\d{2}-\d{2}$/.test(v),
  LockService:{getScriptLock:()=>({waitLock(){a.equal(lock,false);lock=true;},releaseLock(){lock=false;}})}});
  vm.runInContext(code,ctx);
  const as=role=>{email=role+'@mahidol.ac.th';};
- let seq=0;const record=legacy?ctx.wpLegacyKey_(row2):id;const op=(action,stage,extra={})=>ctx.wpReviewCommit({id:record,site:2,action,stage,requestId:'synthetic-unique-fixture-'+(++seq),...extra});
- return {as,op,ctx,sheets,record};
+ let seq=0;const record=legacy?ctx.wpLegacyKey_(row2):id;const op=(action,stage,extra={})=>ctx.wpReviewCommit({id:record,site:2,action,stage,requestId:'synthetic-unique-fixture-'+(++seq),checklist:Object.fromEntries(['floor','bins','overflow','sorting','water','drain','pest','equipment','access'].map(x=>[x,'ผ่าน'])),inspectionPhoto:{mimeType:'image/jpeg',base64:Buffer.from([255,216,255,0,255,217]).toString('base64')},notified:'ยังไม่ได้แจ้ง',reviewDate:'2026-12-22',reviewStart:'06:00',reviewEnd:'06:10',...extra});
+ return {as,op,ctx,sheets,record,savedPhotos};
 }
 test('อีเมลเดียวสวมสองบทบาทไม่ได้',()=>{const {ctx}=fixture();a.equal(ctx.wpReviewRole_('x@mahidol.ac.th',{unit:['x@mahidol.ac.th'],work:['x@mahidol.ac.th']}),null);});
 test('คนนอกและข้อมูลคนละจุดถูกปฏิเสธ โดยไม่สร้างแถว',()=>{const {as,op,ctx,sheets}=fixture();as('other');a.throws(()=>ctx.wpReviewRead(id,2),/สิทธิ์/);as('unit');a.throws(()=>op('work',0),/สิทธิ์/);a.throws(()=>op('unit',0,{id:id2}),/ไม่พบ/);a.throws(()=>op('unit',0,{site:4}),/ไม่พบ/);a.equal(sheets.length,1);});
@@ -58,7 +61,7 @@ test('retry คำขอเดิมไม่สร้างหลักฐา�
 test('LEGACY: notify by Thai date and save only to the exact point row, not a new tab',()=>{
  const {as,op,ctx,sheets,record}=fixture(true);
  const rows=sheets[0].rows, fixed=rows[1].slice(), untouched=rows[2].slice();
- as('inspect');const alerts=ctx.wpReviewFeed();
+ as('inspect');const alerts={items:ctx.wpReviewCompletedRows_(rows.slice(1),'2026-12-22',true)};
  a.equal(alerts.items.length,2);a.equal(alerts.items[1].id,record);
  a.throws(()=>op('inspect',0,{site:4,method:'ลงพื้นที่',result:'ผ่าน'}),/ไม่พบ/);
  a.equal(op('inspect',0,{method:'ลงพื้นที่',result:'ผ่าน'}).state.stage,1);
@@ -70,4 +73,14 @@ test('LEGACY: ambiguous duplicate never writes to either row',()=>{
  const {as,op,sheets}=fixture(true,true);as('inspect');
  a.throws(()=>op('inspect',0,{method:'ลงพื้นที่',result:'ผ่าน'}),/ซ้ำ/);
  a.equal(sheets[0].rows[1].length,13);a.equal(sheets[0].rows[2].length,13);
+});
+
+test('audit requires photo and notification details; photo is linked from the same row',()=>{
+ const {as,op,sheets,savedPhotos}=fixture(true);as('inspect');
+ a.throws(()=>op('inspect',0,{method:'ลงพื้นที่',result:'ผ่าน',inspectionPhoto:null}),/แนบรูป/);
+ a.throws(()=>op('inspect',0,{method:'ลงพื้นที่',result:'ต้องแก้ไข',notes:'ฝาถังชำรุด',owner:'เวร',due:'2026-12-23',notified:'แจ้งแล้ว',notifyTo:'เวร',notifyAt:'2026-12-22T08:52'}),/ช่องทาง/);
+ const x=op('inspect',0,{method:'ลงพื้นที่',result:'ต้องแก้ไข',notes:'ฝาถังชำรุด',owner:'เวร',due:'2026-12-23',notified:'แจ้งแล้ว',notifyTo:'เวร',notifyAt:'2026-12-22T08:52',notifyVia:'แจ้งหน้างาน'});
+ a.equal(x.history[0].audit.notifyTo,'เวร');a.equal(x.history[0].audit.notifyVia,'แจ้งหน้างาน');a.equal(savedPhotos.size,1);
+ a.equal(sheets[0].rows[1].at(-2),'https://drive.google.com/file/d/fixture-photo/view');
+ a.equal(sheets[0].rows[2].length,13);
 });

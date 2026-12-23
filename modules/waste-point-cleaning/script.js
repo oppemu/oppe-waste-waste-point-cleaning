@@ -93,6 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const workDateInput = document.getElementById("workDate");
     workDateInput.value = today();
     const workTimeInput = document.getElementById("workTime");
+    const workEndTime = document.getElementById("workEndTime");
 
     const operatorNameInput = document.getElementById("operatorName");
     const coworkerInput = document.getElementById("coworkerInput");
@@ -113,20 +114,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     async function verifyAccount() {
         if(sending||checking)return;
-        checking=true;proof="";submitBtn.disabled=true;accountCheck.disabled=true;operatorNameInput.value="";
-        accountStatus.textContent="กำลังตรวจบัญชีมหิดล…";
+        checking=true;proof="";submitBtn.disabled=true;accountCheck && (accountCheck.disabled=true);operatorNameInput.value="";
+        accountStatus.textContent="กำลังเปิดฟอร์ม…";
         try {
             const result=await WastePointRelay.request({action:"wastePointFormAccess",draftId:requestId});
             if(!result?.authorized || result.version!==3 || !/^[a-f0-9]{64}$/.test(result.accountProof) || !result.staffName)throw Error("ยังยืนยันบัญชีไม่ได้");
             proof=result.accountProof;
             operatorNameInput.value=result.staffName;
-            accountStatus.textContent="ยืนยันบัญชีมหิดลแล้ว";
+            accountStatus.textContent="พร้อมบันทึก";
             submitBtn.disabled=false;
         } catch(err) {
             accountStatus.textContent=err.message || "กรุณาลงชื่อเข้าใช้บัญชีมหิดล";
-        } finally { checking=false;accountCheck.disabled=false; }
+        } finally { checking=false;accountCheck && (accountCheck.disabled=false); }
     }
-    accountCheck.addEventListener("click",()=>void verifyAccount());
+    accountCheck?.addEventListener("click",()=>void verifyAccount());
     let selectedStations = [];
     let selectedCleaningResult = "";
     let selectedCoworkers = [];
@@ -415,10 +416,11 @@ document.addEventListener("DOMContentLoaded", () => {
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!proof || sending || submitBtn.disabled) return;
-        if (!selectedStations.length || !workDateInput.value || !workTimeInput.value || !selectedCleaningResult) {
-            saveStatus.textContent="เลือกจุด วันที่ เวลา และผลการทำความสะอาดให้ครบ";
+        if (!selectedStations.length || !workDateInput.value || !workTimeInput.value || !workEndTime.value || !selectedCleaningResult) {
+            saveStatus.textContent="เลือกจุด วันที่ เวลาเริ่ม–เสร็จ และผลการทำความสะอาดให้ครบ";
             return;
         }
+        if (workEndTime.value < workTimeInput.value) {saveStatus.textContent="เวลาล้างเสร็จต้องไม่ก่อนเวลาเริ่มล้าง";workEndTime.focus();return;}
         if (selectedCleaningResult!==cleared && !reason.value.trim()) {
             saveStatus.textContent="ระบุรายละเอียดที่ยังทำไม่เสร็จ";reason.focus();return;
         }
@@ -433,7 +435,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return {id:Number(name.split(" ")[0]),pickup:x.collectStatus,before:picture(x.beforePhoto),after:picture(x.afterPhoto),
                     original:{overflow:x.garbageOverflow,water:x.stagnantWater,odor:x.odorPest}};
         });
-        const payload={type:"clean",payloadVersion:2,requestId,workDate:workDateInput.value,workTime:workTimeInput.value,
+        const payload={type:"clean",payloadVersion:2,requestId,workDate:workDateInput.value,workTime:workTimeInput.value,workEndTime:workEndTime.value,
                        cleaning:selectedCleaningResult,reason:reason.value.trim(),originalCrew:selectedCoworkers.slice(),sites};
         sending=true;form.setAttribute("aria-busy","true");submitBtn.textContent="กำลังบันทึก…";
         saveStatus.textContent="รอระบบยืนยันการบันทึก";
@@ -471,6 +473,7 @@ document.addEventListener("DOMContentLoaded", () => {
             coworkerInput.value = "";
             workDateInput.value = today();
             workTimeInput.value = "";
+            workEndTime.value = "";
 
             Object.keys(stationDetailsMap).forEach((k) => {
                 stationDetailsMap[k] = {
@@ -496,5 +499,6 @@ document.addEventListener("DOMContentLoaded", () => {
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
     });
+    window.addEventListener("online",()=>{if(!proof)void verifyAccount();});
     void verifyAccount();
 });

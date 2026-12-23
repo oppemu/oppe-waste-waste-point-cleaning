@@ -536,3 +536,26 @@ body {display:block;min-height:100dvh;padding:clamp(8px,3vw,24px);
 #wp-feed-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
 .wp-shell #wpr #wp-feed-list button{width:100%;min-height:44px;text-align:left;margin:0;border:1px solid #e8dff5;background:#fff;color:#362452;border-radius:11px;font-weight:650;font-size:.88rem}
 #wp-feed-alert{margin:7px 0;background:#e6d7ff;color:#46248c;padding:8px 10px;border-radius:11px;font-size:.88rem}
+.wp-audit-list{border:1px solid #e8dff5;border-radius:14px;margin:1rem 0;padding:13px}
+.wp-audit-list legend{padding:0 6px;color:#422984;font-weight:700}
+.wp-audit-list label{padding-bottom:7px;border-bottom:1px solid #f0ebf8;margin-bottom:8px}
+.wp-audit-list label:last-child{border-bottom:0;padding-bottom:0}
+#wpr-inspection-photo{display:block;margin-top:7px;width:100%;max-width:100%}
+#wpr-history a{display:inline-block;color:#542dc9;font-weight:650}
+.wp-case-summary{padding:11px;background:#f2ebfe;border:1px solid #e7dafb;border-radius:14px;margin-bottom:10px}
+.wp-case-summary small{color:#6449a1}
+.wp-case-summary h3{margin:5px 0;font-size:1.12rem}
+.wp-case-state{display:inline-block;margin:3px 0 0;padding:5px 9px;border-radius:99px;background:#e5d5fc;color:#462581;font-weight:700;font-size:.85rem}
+.wp-shell #wpr-history{border-inline-start:2px solid #dfcdf7;padding-inline-start:22px;margin-top:6px}
+.wp-shell #wpr-history li{margin-bottom:9px}
+.wp-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;}
+.wp-time-grid>div{padding:7px 9px;border-radius:10px;background:#fff}
+.wp-time-grid dt{font-size:.85rem;color:#5d467f}
+.wp-time-grid dd{margin:2px 0 0;font-weight:700}
+.wp-time-grid label:first-child:nth-last-child(3){grid-column:1/-1}
+.wp-head-link,.wp-photo-links a{display:inline-flex;align-items:center;min-height:44px;color:#5030ad;font-weight:700;margin-right:10px}
+#wpr-check label,#wpr-fix label{font-size:1rem}
+.wp-audit-list select{margin-top:5px;width:100%}
+.wp-photo-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wp-photo-links a,.wp-shell #wpr-history .wp-review-photo{display:flex;flex-direction:column;align-items:start;justify-content:center;margin:6px 0;padding:7px;background:#fff;border-radius:10px}
+.wp-lead-view img{display:block;width:min(100%,240px);height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px;margin-bottom:6px;background:#f4edff}

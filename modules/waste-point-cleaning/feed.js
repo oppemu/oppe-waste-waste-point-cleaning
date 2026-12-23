@@ -12,6 +12,9 @@
     if(x?.allowed!==true){stopped=true;clear();status.textContent='บัญชีนี้ไม่มีสิทธิ์ดูรายการล้าง';return;}
     if(!Array.isArray(x.items)||!/^\d{4}-\d{2}-\d{2}$/.test(x.day))throw Error('ข้อมูลรายการไม่ครบ');
     if(day!==x.day){clear();day=x.day;}
+    if(document.body.dataset.view==='lead'&&!['unit','work'].includes(x.role)){
+      stopped=true;clear();status.textContent='หน้านี้สำหรับหัวหน้าหน่วยและหัวหน้างาน';return;
+    }
     const allowedIds=new Set(CONFIG.STATIONS.map(n=>Number(n.split(' ')[0])));
     const items=x.items.slice(0,40).filter(i=>i&&/^WP-[0-9a-f]{32}$/.test(i.id)&&allowedIds.has(i.site));
     const nextSignature=JSON.stringify(items);
@@ -51,8 +54,9 @@
     }finally{running=false;refresh.disabled=false;schedule(failures?Math.min(60000,8000*2**Math.min(failures,3)):8000);}
   }
   refresh.addEventListener('click',()=>{stopped=false;void poll();});
-  $('wp-open-review').addEventListener('click',()=>{stopped=false;setTimeout(poll,0);});
-  $('wp-open-field').addEventListener('click',()=>clearTimeout(timer));
+  $('wp-open-review')?.addEventListener('click',()=>{stopped=false;setTimeout(poll,0);});
+  $('wp-open-field')?.addEventListener('click',()=>clearTimeout(timer));
   document.addEventListener('visibilitychange',()=>active()?void poll():clearTimeout(timer));
+  if(document.body.dataset.view==='lead')document.addEventListener('DOMContentLoaded',()=>void poll());
   document.addEventListener('wp-wash-saved',()=>{if(active())void poll();});
 })();
