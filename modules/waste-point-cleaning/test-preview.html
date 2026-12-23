@@ -539,10 +539,38 @@ body {display:block;min-height:100dvh;padding:clamp(8px,3vw,24px);
 @media(prefers-reduced-motion:reduce){.wp-shell *{scroll-behavior:auto!important;transition:none!important}}
 .wp-ack-roles {display:grid;gap:6px;padding:0;list-style:none;margin:8px 0;}
 .wp-ack-roles li {font-size:.88rem;font-weight:650;background:#fff;color:#382552;padding:6px 9px;border-radius:9px;}
+.wp-feed{padding:12px;margin:0 0 15px;background:#f6f1ff;border:1px solid #e9dffb;border-radius:16px}
+.wp-feed-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.wp-feed-head h3{margin:0;font-size:1rem}
+.wp-shell #wpr #wp-feed-refresh{width:auto;min-height:40px;padding:5px 10px;background:#fff;border:1px solid #ddd1f1;color:#5231a1;border-radius:10px;font-size:.83rem}
+#wp-feed-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.wp-shell #wpr #wp-feed-list button{width:100%;min-height:44px;text-align:left;margin:0;border:1px solid #e8dff5;background:#fff;color:#362452;border-radius:11px;font-weight:650;font-size:.88rem}
+#wp-feed-alert{margin:7px 0;background:#e6d7ff;color:#46248c;padding:8px 10px;border-radius:11px;font-size:.88rem}
+.wp-audit-list{border:1px solid #e8dff5;border-radius:14px;margin:1rem 0;padding:13px}
+.wp-audit-list legend{padding:0 6px;color:#422984;font-weight:700}
+.wp-audit-list label{padding-bottom:7px;border-bottom:1px solid #f0ebf8;margin-bottom:8px}
+.wp-audit-list label:last-child{border-bottom:0;padding-bottom:0}
+#wpr-inspection-photo{display:block;margin-top:7px;width:100%;max-width:100%}
+#wpr-history a{display:inline-block;color:#542dc9;font-weight:650}
+.wp-case-summary{padding:11px;background:#f2ebfe;border:1px solid #e7dafb;border-radius:14px;margin-bottom:10px}
+.wp-case-summary small{color:#6449a1}
+.wp-case-summary h3{margin:5px 0;font-size:1.12rem}
+.wp-case-state{display:inline-block;margin:3px 0 0;padding:5px 9px;border-radius:99px;background:#e5d5fc;color:#462581;font-weight:700;font-size:.85rem}
+.wp-shell #wpr-history{border-inline-start:2px solid #dfcdf7;padding-inline-start:22px;margin-top:6px}
+.wp-shell #wpr-history li{margin-bottom:9px}
+.wp-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;}
+.wp-time-grid>div{padding:7px 9px;border-radius:10px;background:#fff}
+.wp-time-grid dt{font-size:.85rem;color:#5d467f}
+.wp-time-grid dd{margin:2px 0 0;font-weight:700}
+.wp-time-grid label:first-child:nth-last-child(3){grid-column:1/-1}
+.wp-head-link,.wp-photo-links a{display:inline-flex;align-items:center;min-height:44px;color:#5030ad;font-weight:700;margin-right:10px}
+#wpr-check label,#wpr-fix label{font-size:1rem}
+.wp-audit-list select{margin-top:5px;width:100%}
+.wp-photo-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wp-photo-links a,.wp-shell #wpr-history .wp-review-photo{display:flex;flex-direction:column;align-items:start;justify-content:center;margin:6px 0;padding:7px;background:#fff;border-radius:10px}
+.wp-lead-view img{display:block;width:min(100%,240px);height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px;margin-bottom:6px;background:#f4edff}
 
-.wp-demo{margin:0 0 12px;padding:8px 11px;border-radius:11px;background:#f1ecfc;color:#4f3c71;font-size:.82rem}
-.wp-demo-tools{margin:8px 0 14px;display:flex;gap:8px;align-items:end;flex-wrap:wrap}
-.wp-demo-tools label{margin:0}.wp-demo-tools select{display:block}
+.wp-demo-note{padding:9px 12px;background:#f3ecff;border-radius:12px;color:#4a2f7c;margin:0 0 12px;font-size:.87rem}.wp-demo-note button{margin-top:4px;min-height:44px}.wp-demo-lead-tools{background:#f4edff;border-radius:11px;padding:9px;margin-bottom:9px}
 </style></head>
 <body>
     <main class="container wp-shell">
@@ -552,7 +580,8 @@ body {display:block;min-height:100dvh;padding:clamp(8px,3vw,24px);
         </header>
         <div class="wp-body">
         <h1>ตรวจและล้างจุดพักขยะ</h1>
-        <p class="wp-demo">หน้าทดลอง · ใช้ข้อมูลจำลอง ไม่ส่งข้อมูลเข้าระบบจริง</p><nav class="wp-nav" aria-label="ส่วนของแบบฟอร์ม">
+        <div class="wp-demo-note">โหมดทดลอง · ไม่บันทึกเข้าชีทหรือส่งรูปออกจากเครื่อง
+<button type="button" id="wp-demo-seed" class="choice-btn">สร้างเคสตัวอย่าง</button></div><nav class="wp-nav" aria-label="ส่วนของแบบฟอร์ม">
           <button type="button" id="wp-open-field" aria-current="step" aria-controls="wasteStationForm"><b aria-hidden="true">1</b> คนหน้างาน</button>
           <button type="button" id="wp-open-review" aria-controls="wpr"><b aria-hidden="true">2</b> คนไปตรวจ</button>
         </nav>
@@ -568,8 +597,8 @@ body {display:block;min-height:100dvh;padding:clamp(8px,3vw,24px);
                 <button type="button" id="wp-back" class="wp-back">‹ กลับไปเลือกจุด</button>
                 <h2 class="section-title" id="wp-field-title" tabindex="-1">บันทึกการล้าง</h2>
                 <p id="wp-selection" class="wp-hint"></p>
-                <p id="wp-account" role="status" aria-live="polite"></p>
-                <button type="button" id="wp-account-check" class="choice-btn">ตรวจบทบาททดสอบ</button>
+                <p id="wp-account" class="wp-hint" role="status" aria-live="polite"></p>
+                
                 <div class="wp-datetime">
                 <div class="form-group">
                     <label for="workDate">วันที่ปฏิบัติงาน</label>
@@ -577,14 +606,18 @@ body {display:block;min-height:100dvh;padding:clamp(8px,3vw,24px);
                 </div>
 
                 <div class="form-group">
-                    <label for="workTime">เวลาปฏิบัติงาน</label>
+                    <label for="workTime">เวลาเริ่มล้าง</label>
                     <input type="time" id="workTime">
                 </div>
 
+                <div class="form-group">
+                    <label for="workEndTime">เวลาล้างเสร็จ</label>
+                    <input type="time" id="workEndTime">
+                </div>
                 </div>
                 <div class="form-group autocomplete-container">
                     <label for="operatorName">ผู้ปฏิบัติงาน</label>
-                    <input type="text" id="operatorName" placeholder="ชื่อทดสอบ" autocomplete="off" readonly>
+                    <input type="text" id="operatorName" placeholder="แสดงชื่อจากบัญชีมหิดล" autocomplete="off" readonly>
                     <div id="operatorDropdown" class="autocomplete-dropdown hidden"></div>
                 </div>
 
@@ -618,11 +651,20 @@ body {display:block;min-height:100dvh;padding:clamp(8px,3vw,24px);
         </form>
 <section id="wpr" aria-labelledby="wpr-title" hidden>
   <h2 id="wpr-title" tabindex="-1">ตรวจหลังล้าง</h2>
+  <a id="wp-head-link" class="wp-head-link" href="#ดูการปฏิบัติงาน">ดูการปฏิบัติงาน</a>
   <p class="wp-hint">เลือกจุด แล้วใช้เลขบันทึกของคนหน้างานเพื่อเปิดรายการเดิม</p>
-  <div class="wp-demo-tools">
-<label>บทบาททดสอบ <select id="preview-role"><option value="worker" hidden>คนหน้างาน</option><option value="inspect">คนไปตรวจ</option><option value="unit">หัวหน้าหน่วย</option><option value="work">หัวหน้างาน</option></select></label>
-<button type="button" id="preview-example" class="choice-btn">เปิดรายการตัวอย่าง</button></div>
-<div id="wp-review-points" class="vertical-choice-group" aria-label="เลือกจุดที่จะตรวจ"></div>
+  <div id="wp-demo-lead" class="wp-demo-lead-tools" hidden>
+  <label>สลับบทบาททดสอบ <select id="wp-demo-role"><option value="unit">หัวหน้าหน่วย</option><option value="work">หัวหน้างาน</option></select></label>
+  <button type="button" id="wp-demo-back" class="choice-btn">กลับหน้าคนไปตรวจ</button></div>
+  <p id="wp-demo-review" class="wp-hint" hidden>เลือกเคสจาก “ล้างเสร็จวันนี้” เพื่อเริ่มตรวจ</p>
+  <section class="wp-feed" aria-labelledby="wp-feed-title">
+    <div class="wp-feed-head"><h3 id="wp-feed-title">ล้างเสร็จวันนี้</h3><button type="button" id="wp-feed-refresh">รีเฟรช</button></div>
+    <p id="wp-feed-alert" role="status" aria-live="polite" hidden></p>
+    <p id="wp-feed-status" class="wp-hint">กำลังรอเปิดหน้าคนไปตรวจ</p>
+    <ul id="wp-feed-list"></ul>
+  </section>
+  <p class="wp-hint">หรือค้นด้วยจุดและเลขบันทึก</p>
+  <div id="wp-review-points" class="vertical-choice-group" aria-label="เลือกจุดที่จะตรวจ"></div>
   <form id="wpr-find" hidden>
     <p id="wp-review-point-label" class="wp-selected-point"></p>
     <label>เลขบันทึกการล้าง <input id="wpr-id" name="record" required maxlength="35" pattern="WP-[0-9a-fA-F]{32}" placeholder="WP-…"></label>
@@ -631,19 +673,37 @@ body {display:block;min-height:100dvh;padding:clamp(8px,3vw,24px);
   </form>
   <p id="wpr-status" role="status" aria-live="polite"></p>
   <section id="wpr-record" hidden>
-    <h3 id="wpr-location"></h3><p id="wpr-base"></p>
-    <a id="wpr-photo" hidden target="_blank" rel="noopener noreferrer">เปิดรูปหลังล้าง</a>
-    <div class="wp-ack-box"><h4>การรับทราบของหัวหน้า</h4><ul class="wp-ack-roles"><li id="wpr-ack-unit-status"></li><li id="wpr-ack-work-status"></li></ul><p id="wpr-acks"></p></div><ol id="wpr-history"></ol>
+    <div class="wp-case-summary"><small>เคสตรวจหลังล้าง</small><h3 id="wpr-location"></h3><p id="wpr-base"></p>
+    <p id="wpr-case-state" class="wp-case-state"></p>
+    <dl id="wpr-wash-times" class="wp-time-grid"></dl></div>
+    <div class="wp-photo-links"><a id="wpr-before" hidden target="_blank" rel="noopener noreferrer">รูปก่อนล้าง</a><a id="wpr-photo" hidden target="_blank" rel="noopener noreferrer">รูปหลังล้าง</a></div>
+    <div class="wp-ack-box"><h4>การรับทราบของหัวหน้า</h4><ul class="wp-ack-roles"><li id="wpr-ack-unit-status"></li><li id="wpr-ack-work-status"></li></ul><p id="wpr-acks"></p></div><h4>ไทม์ไลน์ของเคส</h4><ol id="wpr-history"></ol>
     <label id="wpr-ack-stage-wrap" hidden>เลือกขั้นที่จะรับทราบ <select id="wpr-ack-stage"></select></label>
-    <form id="wpr-check" hidden>
+    <form id="wpr-check" hidden><button type="button" id="wp-demo-fill" class="choice-btn">กรอกผลและแนบรูปตัวอย่าง</button>
+      <div class="wp-time-grid">
+        <label>วันที่ตรวจ <input name="reviewDate" type="date" required></label>
+        <label>เวลาเริ่มตรวจ <input name="reviewStart" type="time" required></label>
+        <label>เวลาตรวจเสร็จ <input name="reviewEnd" type="time" required></label>
+      </div>
       <label>วิธีตรวจ <select name="method" required><option>ลงพื้นที่</option><option>ตรวจผ่าน CCTV</option><option>ลงพื้นที่และตรวจผ่าน CCTV</option></select></label>
+      <fieldset class="wp-audit-list"><legend>เช็กลิสต์ตรวจหลังล้าง</legend><div id="wpr-audit-items"></div></fieldset>
+      <label>รูปหลักฐานที่ถ่ายตอนตรวจ (อย่างน้อย 1 รูป)
+        <input id="wpr-inspection-photo" name="inspectionPhoto" type="file" accept="image/*" required>
+      </label>
+      <p class="wp-hint">ถ้าพบปัญหา ให้ถ่ายจุดที่พบให้เห็นชัด รูปตรวจซ้ำต้องเป็นรูปจากรอบตรวจซ้ำ</p>
       <label>ผลตรวจ <select name="result" required><option>ผ่าน</option><option>ต้องแก้ไข</option></select></label>
-      <label>ข้อสังเกตหรือข้อเสนอแนะ <textarea name="notes" maxlength="1000"></textarea></label>
+      <label>สิ่งที่พบ / สิ่งที่ต้องแก้ไข <textarea name="notes" maxlength="1000"></textarea></label>
       <label>หลักฐานหรือเลขอ้างอิง <input name="evidence" maxlength="500"></label>
       <label>เลขแจ้งซ่อม (ถ้ามี) <input name="repair" maxlength="100"></label>
       <div id="wpr-corrective-fields" hidden>
         <label>ผู้รับผิดชอบแก้ไข <input name="owner" maxlength="120"></label>
         <label>กำหนดแก้ไขเสร็จ <input name="due" type="date"></label>
+        <label>สถานะแจ้งปัญหา <select name="notified"><option value="">เลือกสถานะ</option><option>แจ้งแล้ว</option><option>ยังไม่ได้แจ้ง</option></select></label>
+        <div id="wpr-notification-fields" hidden>
+          <label>แจ้งใคร / หน่วยงานไหน <input name="notifyTo" maxlength="120"></label>
+          <label>วันและเวลาที่แจ้ง <input name="notifyAt" type="datetime-local"></label>
+          <label>ช่องทาง <select name="notifyVia"><option value="">เลือกช่องทาง</option><option>แจ้งหน้างาน</option><option>โทรศัพท์</option><option>แชต</option><option>หนังสือ / ระบบแจ้งซ่อม</option><option>อื่น ๆ</option></select></label>
+        </div>
       </div>
       <button>บันทึกผลตรวจ</button>
     </form>
@@ -684,8 +744,10 @@ body {display:block;min-height:100dvh;padding:clamp(8px,3vw,24px);
 
 
 
+
 <script>
 const CONFIG={"MAX_IMAGE_BYTES": 56000, "STATIONS": ["2 วงเวียนทางออกประตู 6", "4 หน้ากองกายภาพและสิ่งแวดล้อม", "5 หลังอาคารวิจัยประชากรและสังคม", "6 หลังอาคารวิจัยภาษาและวัฒนธรรมเอเชีย", "7 หลังอาคารสำนักงานอธิการบดี"], "COLLECT_STATUS_OPTIONS": ["เก็บ", "ไม่เก็บ"], "GARBAGE_OVERFLOW_OPTIONS": ["ขยะไม่ล้น", "ขยะล้นถัง"], "STAGNANT_WATER_OPTIONS": ["ไม่มีน้ำขัง", "มีน้ำขัง"], "ODOR_PEST_OPTIONS": ["มีกลิ่น", "ไม่มีกลิ่น"], "CLEANING_RESULTS": ["ล้างทำความสะอาดแล้ว", "เก็บกวาดหรือทำความสะอาดบางส่วน", "ยังไม่ได้ทำ"], "STAFF_LIST": ["ผู้ปฏิบัติงานตัวอย่าง A", "ผู้ปฏิบัติงานตัวอย่าง B"]};
+const DEMO_JPEG="data:image/jpeg;base64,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";
 function wpReviewState_(items) {
   const steps=[{stage:0,event:'wash',result:''},...items.filter(e=>['inspect','fix'].includes(e[3])).map(e=>({stage:e[2],event:e[3],result:e[7]}))];
   steps.sort((a,b)=>a.stage-b.stage);
@@ -702,95 +764,112 @@ function wpReviewState_(items) {
   return {stage:current.stage, unit:current.unit, work:current.work, result:current.result, canInspect, canFix, allAcknowledged, steps, label};
 }
 (() => {
-  'use strict';
-  const id0='WP-'+'0'.repeat(32);
-  const emailByRole={worker:'คนล้าง (จำลอง)',inspect:'ผู้ตรวจ (จำลอง)',unit:'หัวหน้าหน่วย (จำลอง)',work:'หัวหน้างาน (จำลอง)'};
-  const selector=document.getElementById('preview-role');
-  let reviewed=false;
-  document.getElementById('wp-open-field').addEventListener('click',()=>{selector.value='worker'; document.getElementById('wp-account-check').click();});
-  document.getElementById('wp-open-review').addEventListener('click',()=>{if(role()==='worker')selector.value='inspect';});
-  const records=new Map(), saved=new Map();
-  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok'}).format(new Date());
-  records.set(id0+':2',{base:{id:id0,site:2,location:'วงเวียนทางออกประตู 6',date:today,time:'05:00',operator:emailByRole.worker,photo:''},entries:[],ids:new Set()});
-  function role(){return selector.value;}
-  function dateInPast(v){return /^\d{4}-\d{2}-\d{2}$/.test(v||'')&&v<=today;}
-  function open(id,site){
-    if(role()==='worker')throw Error('เลือกบทบาทผู้ตรวจหรือหัวหน้าก่อนเปิดรายการทดสอบ');
-    const x=records.get(id+':'+Number(site));
-    if(!x)throw Error('ไม่พบรายการจำลองของจุดนี้');
-    return x;
-  }
-  function result(x){
-    return {role:role(),base:x.base,state:wpReviewState_(x.entries),
-      history:x.entries.map(e=>({stage:e[2],event:e[3],at:e[5],method:e[6],result:e[7],notes:e[8],evidence:e[9],repair:e[10],owner:e[12],due:e[13],done:e[14]}))};
-  }
-  async function request(req){
-    if(req.action==='wastePointFormAccess')return {authorized:true,version:3,staffName:emailByRole[role()],accountProof:'a'.repeat(64)};
-    if(req.action==='wastePointOriginalSubmit'){
-      if(role()!=='worker')throw Error('เลือกบทบาทคนล้างก่อนบันทึกการล้าง');
-      const p=req.payload;
-      if(saved.has(p.requestId))return saved.get(p.requestId);
-      const id='WP-'+p.requestId.replace(/-/g,'');
-      let photoCount=0;
-      for(const s of p.sites){
-        photoCount+=Number(!!s.before)+Number(!!s.after);
-        if(p.cleaning==='ล้างทำความสะอาดแล้ว')records.set(id+':'+s.id,{
-          base:{id,site:s.id,location:CONFIG.STATIONS.find(k=>k.startsWith(s.id+' '))?.replace(/^\d+ /,'')||'จุดทดสอบ',date:p.workDate,time:p.workTime,operator:emailByRole.worker,photo:''},
-          entries:[],ids:new Set()});
+  const names={worker:'คนหน้างาน (ทดลอง)',inspect:'คนตรวจ (ทดลอง)',unit:'หัวหน้าหน่วย (ทดลอง)',work:'หัวหน้างาน (ทดลอง)'};
+  const el=id=>document.getElementById(id), cfg=CONFIG.STATIONS.map(x=>({id:Number(x.split(' ')[0]),name:x}));
+  const records=new Map(), saves=new Map(), seed='WP-'+'0'.repeat(32), day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok'}).format(new Date());
+  const now=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+  const loc=site=>cfg.find(i=>i.id===site)?.name.replace(/^\d+ /,'')||'';
+  let role='worker';
+  const render=(x)=>({role,base:x.base,state:wpReviewState_(x.entries),history:x.entries.map(e=>({stage:e[2],event:e[3],at:e[5],method:e[6],result:e[7],notes:e[8],evidence:e[9],repair:e[10],owner:e[12],due:e[13],done:e[14],audit:e[15]}))});
+  const photo=x=>x?.base64?'data:image/jpeg;base64,'+x.base64:'';
+  const mk=(id,site,date,start,end,before,after)=>({base:{id,site,location:loc(site),date,time:start,washStart:start,washEnd:end,operator:names.worker,before,photo:after},entries:[],keys:new Set()});
+  const put=x=>records.set(x.base.id+':'+x.base.site,x);
+  const grab=(id,site)=>{const x=records.get(id+':'+site);if(!x)throw Error('ไม่พบรายการสำหรับจุดนี้');return x;};
+  window.WastePointRelay={request:async msg=>{
+    switch(msg.action){
+      case 'wastePointFormAccess':return {authorized:true,version:3,staffName:names.worker,accountProof:'a'.repeat(64)};
+      case 'wastePointOriginalSubmit':{
+        const p=msg.payload;if(saves.has(p.requestId))return saves.get(p.requestId);
+        const id='WP-'+p.requestId.replace(/-/g,'');let count=0;
+        for(const s of p.sites){count+=Number(!!s.before)+Number(!!s.after);if(p.cleaning==='ล้างทำความสะอาดแล้ว')put(mk(id,s.id,p.workDate,p.workTime,p.workEndTime,photo(s.before),photo(s.after)));}
+        const receipt={ok:true,id,siteCount:p.sites.length,photoCount:count};saves.set(p.requestId,receipt);return receipt;
       }
-      const receipt={ok:true,id,siteCount:p.sites.length,photoCount};
-      saved.set(p.requestId,receipt);
-      return receipt;
-    }
-    if(req.action==='wastePointReviewRead'){
-      const x=open(req.id,req.site);reviewed=true;return result(x);
-    }
-    if(req.action!=='wastePointReviewCommit')throw Error('โหมดทดสอบไม่เชื่อมกับระบบจริง');
-    const p=req.payload,r=role(),x=open(p.id,p.site),state=wpReviewState_(x.entries);
-    if(!(r==='inspect'?['inspect','fix'].includes(p.action):p.action===r))throw Error('เลือกบทบาทให้ตรงก่อนบันทึก');
-    if(x.ids.has(p.requestId))return result(x);
-    const target=state.steps.find(s=>s.stage===p.stage);
-    if(!target)throw Error('ไม่พบขั้นที่เลือก');
-    let stage=p.stage;
-    if(r==='inspect'){
-      if(stage!==state.stage)throw Error('รายการเปลี่ยนแล้ว กรุณาเปิดใหม่');
-      if(p.action==='inspect'){
-        if(!state.canInspect)throw Error('ต้องบันทึกการแก้ไขก่อนตรวจซ้ำ');
-        if(p.result==='ต้องแก้ไข'&&(!p.notes?.trim()||!p.owner?.trim()||!p.due||p.due<today))throw Error('กรอกปัญหา ผู้รับผิดชอบ และวันกำหนดแก้ไขให้ครบ');
-      }else{
-        if(!state.canFix||!p.notes?.trim()||!p.owner?.trim()||p.done!==today||!dateInPast(p.done))throw Error('กรอกผู้แก้ไข วิธีแก้ไข และเลือกวันที่วันนี้สำหรับเคสทดลอง');
+      case 'wastePointReviewFeed':
+        return {allowed:role!=='worker',role,day,items:[...records.values()].reverse().map(({base:b})=>({id:b.id,site:b.site,time:b.washEnd,location:b.location}))};
+      case 'wastePointReviewRead':return render(grab(msg.id,msg.site));
+      case 'wastePointReviewCommit':{
+        const p=msg.payload,x=grab(p.id,p.site),st=wpReviewState_(x.entries);
+        if(x.keys.has(p.requestId))return render(x);
+        const step=st.steps.find(k=>k.stage===p.stage);
+        if(!step)throw Error('ไม่พบขั้นตอน');
+        let stage=p.stage,audit=null;
+        if(role==='inspect'&&p.action==='inspect'){
+          if(!st.canInspect||st.stage!==stage)throw Error('เคสยังไม่พร้อมตรวจ');
+          if(!p.inspectionPhoto?.base64)throw Error('แนบรูปตรวจ');
+          if(p.result==='ต้องแก้ไข'&&!p.notes?.trim())throw Error('ระบุสิ่งที่พบและสิ่งที่ต้องแก้');
+          audit={checklist:p.checklist,photo:photo(p.inspectionPhoto),reviewDate:p.reviewDate,reviewStart:p.reviewStart,reviewEnd:p.reviewEnd,notified:p.notified,notifyTo:p.notifyTo,notifyAt:p.notifyAt,notifyVia:p.notifyVia};stage++;
+        }else if(role==='inspect'&&p.action==='fix'){
+          if(!st.canFix||st.stage!==stage)throw Error('เคสยังไม่พร้อมปิดการแก้ไข');stage++;
+        }else if(!['unit','work'].includes(role)||role!==p.action||step[role])throw Error('ไม่มีรายการรอรับทราบในขั้นนี้');
+        x.entries.push([p.id,p.site,stage,p.action,role,day+' '+now(),p.method||'',p.result||'',p.notes||'',p.evidence||'',p.repair||'',p.requestId,p.owner||'',p.due||'',p.done||'',audit]);x.keys.add(p.requestId);
+        return render(x);
       }
-      stage++;
-    }else if(target[r])throw Error('รับทราบขั้นนี้แล้ว');
-    x.entries.push([p.id,p.site,stage,p.action,r,today+' (ทดสอบ)',p.method||'',p.result||'',p.notes||'',p.evidence||'',p.repair||'',p.requestId,p.owner||'',p.due||'',p.done||'']);
-    x.ids.add(p.requestId);
-    return result(x);
+    }
+    throw Error('หน้าทดลองไม่เชื่อมระบบจริง');
+  }};
+  function switchView(next){
+    role=next;
+    const lead=role==='unit'||role==='work', worker=role==='worker';
+    document.body.dataset.view=lead?'lead':'demo';
+    el('wpr-title').textContent=lead?'ดูการปฏิบัติงาน':'ตรวจหลังล้าง';
+    el('wp-demo-lead').hidden=!lead;
+    el('wp-demo-review').hidden=lead||worker;
+    el('wp-head-link').hidden=lead;
+    if(!worker)el('wp-open-review').click();else el('wp-open-field').click();
+    if(!worker&&el('wpr-id').value&&el('wpr-site').value)el('wpr-find').requestSubmit();
   }
-  selector.addEventListener('change',()=>{
-    document.getElementById('wp-account-check').click();
-    if(reviewed&&document.getElementById('wpr-id').value&&document.getElementById('wpr-site').value&&role()!=='worker')document.getElementById('wpr-find').requestSubmit();
-  });
-  document.getElementById('preview-example').addEventListener('click',()=>{
-    selector.value='inspect';selector.dispatchEvent(new Event('change'));
-    document.getElementById('wpr-id').value=id0;
-    document.querySelector('#wp-review-points [data-point="2"]').click();
-    document.getElementById('wpr-find').requestSubmit();
-    document.getElementById('wpr').scrollIntoView({block:'start',behavior:'smooth'});
-  });
   document.addEventListener('DOMContentLoaded',()=>{
-    document.getElementById('wp-receipt').setAttribute('aria-label','ผลการบันทึกจำลองเท่านั้น');
-    const bangkokTime=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
-    document.getElementById('workTime').value=bangkokTime;
+    el('wp-open-field').addEventListener('click',e=>{if(role!=='worker'){role='worker';document.body.dataset.view='demo';el('wp-demo-lead').hidden=true;}});
+    el('wp-open-review').addEventListener('click',()=>{if(role==='worker'){role='inspect';document.body.dataset.view='demo';el('wp-demo-review').hidden=false;}});
+    el('wp-head-link').addEventListener('click',e=>{e.preventDefault();switchView(el('wp-demo-role').value);});
+    el('wp-demo-role').addEventListener('change',e=>switchView(e.currentTarget.value));
+    el('wp-demo-back').addEventListener('click',()=>switchView('inspect'));
+    el('wp-demo-seed').addEventListener('click',()=>{
+      if(!records.has(seed+':2'))put(mk(seed,2,day,'05:00','05:30',DEMO_JPEG,DEMO_JPEG));
+      switchView('inspect');
+    });
+    el('wp-demo-fill').addEventListener('click',()=>{
+      const f=el('wpr-check'), img=f.elements.inspectionPhoto;
+      const data=Uint8Array.from(atob(DEMO_JPEG.split(',')[1]),x=>x.charCodeAt(0));
+      const dt=new DataTransfer();dt.items.add(new File([data],'รูปตรวจ-ตัวอย่าง.jpg',{type:'image/jpeg'}));img.files=dt.files;
+      for(const s of el('wpr-audit-items').querySelectorAll('select'))s.value='ผ่าน';
+      el('wpr-audit-items').dispatchEvent(new Event('change',{bubbles:true}));
+      f.elements.reviewDate.value=day;f.elements.reviewStart.value='06:00';f.elements.reviewEnd.value='06:10';
+    });
   });
-  window.WastePointRelay=Object.freeze({request});
 })();
-
 (() => {
   'use strict';
   const el = id => document.getElementById('wpr-' + id);
   const roles = {fix:'บันทึกการแก้ไข',inspect:'ผู้ตรวจ', unit:'หัวหน้าหน่วย', work:'หัวหน้างาน'};
   const root = document.getElementById('wpr');
-  let current = null, busy = false, pending = null;
+  const leadMode=()=>document.body.dataset.view==='lead';
+  const resetForm=()=>{el('check')?.reset();el('fix')?.reset();};
+  function trustedLink(node,url){
+    node.hidden=true;node.removeAttribute('href');node.querySelector('img')?.remove();
+    if(typeof url!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url))return;
+    node.hidden=false;node.removeAttribute('target');node.href='#';
+    const img=document.createElement('img');img.alt='รูปหลักฐานทดลอง';img.src=url;node.prepend(img);
+    node.onclick=e=>e.preventDefault();
+  }
+  let current = null, busy = false, pending = null, preparing=false, photoCache=null;
+  const auditItems=[
+    ['floor','พื้น มุมอับ และพื้นที่รอบจุดสะอาด'],
+    ['bins','ถัง ฝาปิด และพื้นที่วางถังสะอาดและพร้อมใช้'],
+    ['overflow','ไม่มีขยะล้น ถุงแตก หรือขยะตกค้าง'],
+    ['sorting','ไม่พบการทิ้งผิดประเภทหรือของมีคมที่มองเห็นได้ (ไม่แกะถุง)'],
+    ['water','ไม่มีคราบน้ำชะขยะหรือน้ำขัง'],
+    ['drain','รางและตะแกรงไม่อุดตันในส่วนที่มองเห็น'],
+    ['pest','ไม่มีกลิ่นผิดปกติหรือร่องรอยสัตว์พาหะ'],
+    ['equipment','ประตู ไฟ น้ำ และอุปกรณ์ในจุดพร้อมใช้'],
+    ['access','ทางเข้าปลอดสิ่งกีดขวาง พื้นไม่ชำรุดหรือลื่นผิดปกติ']
+  ];
+  if(!leadMode())for(const [id,caption] of auditItems){
+    const label=document.createElement('label');label.textContent=caption;
+    const select=document.createElement('select');select.name='audit_'+id;select.required=true;
+    for(const v of ['','ผ่าน','ต้องแก้ไข','ไม่เกี่ยวข้อง'])select.add(new Option(v||'เลือกผลตรวจ',v));
+    label.append(select);el('audit-items').append(label);
+  }
   const pointList = document.getElementById('wp-review-points');
   const stations = CONFIG.STATIONS;
   const pointLabel = document.getElementById('wp-review-point-label');
@@ -813,7 +892,7 @@ function wpReviewState_(items) {
     pointLabel.textContent=selected?.value ? selected.textContent : '';
     if(!current || String(current.base.site)!==id){
       current=null;pending=null;el('record').hidden=true;
-      el('check').reset();el('fix').reset();say('');
+      resetForm();say('');
     }
     if(focus && !el('find').hidden)el('id').focus();
   }
@@ -823,48 +902,67 @@ function wpReviewState_(items) {
     window.WastePointRelay.request(request).then(resolve,reject);
   });
   function render(x) {
-    current = x;
     const {base, state, role, history} = x;
+    if(leadMode()&&!['unit','work'].includes(role)){current=null;el('record').hidden=true;say('หน้านี้สำหรับหัวหน้าหน่วยและหัวหน้างาน');return;}
+    current = x;
     el('record').hidden = false;
     el('location').textContent = 'จุด ' + base.site + ' · ' + base.location;
     el('base').textContent = [base.id, base.date, base.time, base.operator].join(' · ');
-    const photo=el('photo');
-    photo.hidden = true; photo.removeAttribute('href');
-    try { const u=new URL(base.photo); if(u.protocol==='https:'&&['drive.google.com','docs.google.com'].includes(u.hostname)){photo.href=u.href;photo.hidden=false;} } catch {}
+    trustedLink(el('photo'),base.photo);trustedLink(el('before'),base.before);
+    const parts=[['เริ่มล้าง',base.washStart],['ล้างเสร็จ',base.washEnd]];
+    el('wash-times').replaceChildren(...parts.map(([k,v])=>{
+      const div=document.createElement('div'), term=document.createElement('dt'), desc=document.createElement('dd');
+      term.textContent=k;desc.textContent=v||'ไม่ได้บันทึก';div.append(term,desc);return div;
+    }));
     const steps=state.steps||[{stage:state.stage,event:state.stage?'inspect':'wash',unit:state.unit,work:state.work}];
     const title=s=>s.event==='wash'?'หลังล้าง':s.event==='fix'?'หลังบันทึกแก้ไข':'หลังตรวจ';
     const missing=steps.filter(s=>!s.unit||!s.work);
     el('acks').textContent=missing.length?'รอรับทราบ '+missing.length+' ขั้น: '+missing.map(s=>title(s)+' (ขั้น '+(s.stage+1)+')').join(', '):'หัวหน้าทั้งสองรับทราบครบทุกขั้นที่บันทึกแล้ว';
     for (const key of ['unit','work']) {
       const left=steps.filter(s=>!s[key]).length;
-      el('ack-'+key+'-status').textContent=roles[key]+' · '+(left ? 'รอรับทราบ '+left+' ขั้น' : 'รับทราบครบแล้ว');
+      const latest=history.filter(h=>h.event===key).at(-1);
+      el('ack-'+key+'-status').textContent=[roles[key],left?'รอรับทราบ '+left+' ขั้น':'รับทราบครบแล้ว',latest?'รับทราบล่าสุด '+latest.at:''].filter(Boolean).join(' · ');
     }
-    const todo=['unit','work'].includes(role)?steps.filter(s=>!s[role]):[];
+    const todo=leadMode()&&['unit','work'].includes(role)?steps.filter(s=>!s[role]):[];
     el('ack-stage').replaceChildren(...todo.map(s=>new Option(title(s)+' (ขั้น '+(s.stage+1)+')',String(s.stage))));
     el('ack-stage-wrap').hidden=!todo.length;
-    el('history').replaceChildren(...history.map(h=>{
+    el('history').replaceChildren(...[{event:"wash",at:[base.date,base.time].filter(Boolean).join(" "),result:"คนหน้างานบันทึกว่าล้างเสร็จ"},...history].map(h=>{
       const item=document.createElement('li');
-      item.textContent = [h.at, roles[h.event] || '', h.result || (h.event==='fix'?'แก้ไขแล้ว':'รับทราบ'), h.method, h.notes, h.owner?'ผู้รับผิดชอบ/ผู้แก้ไข: '+h.owner:'', h.due?'กำหนด '+h.due:'', h.done?'แก้เสร็จ '+h.done:'', h.evidence, h.repair].filter(Boolean).join(' · ');
+      item.textContent = [h.at, roles[h.event] || '', h.result || (h.event==='fix'?'แก้ไขแล้ว':'รับทราบ'), h.method, h.notes, h.owner?'ผู้รับผิดชอบ/ผู้แก้ไข: '+h.owner:'', h.due?'กำหนด '+h.due:'', h.done?'แก้เสร็จ '+h.done:'', h.audit?.reviewDate, h.audit?.reviewStart?'เริ่มตรวจ '+h.audit.reviewStart:null, h.audit?.reviewEnd?'ตรวจเสร็จ '+h.audit.reviewEnd:null, h.audit?.notified, h.audit?.notifyTo, h.audit?.notifyAt, h.audit?.notifyVia, h.evidence, h.repair].filter(Boolean).join(' · ');
+      if(h.audit?.checklist){
+        const more=document.createElement('details'), title=document.createElement('summary'), content=document.createElement('ul');
+        title.textContent='ดูเช็กลิสต์ที่บันทึก';
+        for(const [id,label] of auditItems){const li=document.createElement('li');li.textContent=label+': '+(h.audit.checklist[id]||'ไม่ได้บันทึก');content.append(li);}
+        more.append(title,content);item.append(more);
+      }
+      if(h.audit?.photo){
+        const link=document.createElement('a');link.className='wp-review-photo';link.textContent='เปิดรูปหลักฐานการตรวจ';link.target='_blank';link.rel='noopener noreferrer';
+        trustedLink(link,h.audit.photo);item.append(link);
+      }
       return item;
     }));
-    el('check').hidden=role!=='inspect'||!state.canInspect;
-    el('fix').hidden=role!=='inspect'||!state.canFix;
+    if(!leadMode()){
+    el('check').hidden=leadMode()||role!=='inspect'||!state.canInspect;
+    if(!el('check').hidden&&!el('check').elements.reviewDate.value)el('check').elements.reviewDate.value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok'}).format(new Date());
+    el('fix').hidden=leadMode()||role!=='inspect'||!state.canFix;
+    }
     el('ack').hidden=!todo.length;
     el('ack').textContent='รับทราบในฐานะ'+(roles[role]||'');
-    updateCorrective();
+    if(!leadMode())updateCorrective();
+    el('case-state').textContent=state.label;
     say(state.label);
   }
   async function run(task) {
-    if (busy) return;
-    busy=true; root.querySelectorAll('button').forEach(b=>b.disabled=true);
+    if (busy||preparing) return;
+    busy=true; root.setAttribute('aria-busy','true'); const buttons=[...root.querySelectorAll('button:not(.wp-feed button)')].filter(b=>!b.disabled);buttons.forEach(b=>b.disabled=true);
     say('กำลังติดต่อระบบ…');
     try { await task(); } catch (e) {say(e?.message||'ติดต่อระบบไม่ได้ กรุณาลองอีกครั้ง');}
-    finally { busy=false; root.querySelectorAll('button').forEach(b=>b.disabled=false); }
+    finally { busy=false; root.removeAttribute('aria-busy'); buttons.forEach(b=>b.disabled=false); }
   }
   el('find').addEventListener('submit',ev=>{
     ev.preventDefault();
     if(!el('site').value)return;
-    run(async()=>{current=null;pending=null;el('record').hidden=true;el('check').reset();el('fix').reset();render(await rpc('read',el('id').value.trim(),Number(el('site').value)));});
+    run(async()=>{current=null;pending=null;el('record').hidden=true;resetForm();render(await rpc('read',el('id').value.trim(),Number(el('site').value)));});
   });
   function commit(data, action, stage) {
     if(!current||busy)return;
@@ -874,26 +972,64 @@ function wpReviewState_(items) {
     if(pending?.signature!==signature)pending={signature,requestId:crypto.randomUUID()};
     run(async()=>{
       const response=await rpc('commit',{...payload,requestId:pending.requestId});
-      pending=null;el('check').reset();el('fix').reset();render(response);
+      pending=null;resetForm();render(response);
     });
   }
   function updateCorrective(){
     const failed=el('check').elements.result.value==='ต้องแก้ไข';
     el('corrective-fields').hidden=!failed;
-    for(const name of ['owner','due']){
+    for(const name of ['owner','due','notified']){
       const input=el('check').elements[name];input.required=failed;input.disabled=!failed;
     }
+    const sent=failed&&el('check').elements.notified.value==='แจ้งแล้ว';
+    el('notification-fields').hidden=!sent;
+    for(const name of ['notifyTo','notifyAt','notifyVia']){
+      const input=el('check').elements[name];input.required=sent;input.disabled=!sent;
+    }
   }
+  if(!leadMode()){
+  el('check').elements.notified.addEventListener('change',updateCorrective);
+  el('audit-items').addEventListener('change',()=>{
+    const failed=auditItems.some(([id])=>el('check').elements['audit_'+id].value==='ต้องแก้ไข');
+    el('check').elements.result.value=failed?'ต้องแก้ไข':'ผ่าน';updateCorrective();
+  });
   el('check').elements.result.addEventListener('change',updateCorrective);
-  el('check').addEventListener('submit',ev=>{ev.preventDefault();commit(Object.fromEntries(new FormData(ev.currentTarget)),'inspect');});
+  el('check').addEventListener('submit',async ev=>{
+    ev.preventDefault();if(busy||preparing||!current)return;
+    const f=ev.currentTarget, values=Object.fromEntries(new FormData(f));
+    if(values.reviewEnd < values.reviewStart){say('เวลาตรวจเสร็จต้องไม่ก่อนเวลาเริ่มตรวจ');return;}
+    const file=f.elements.inspectionPhoto.files[0];
+    if(!file||file.size>16*1024*1024){say('แนบรูปตรวจ 1 รูป ขนาดไม่เกิน 16 MB');return;}
+    delete values.inspectionPhoto;
+    values.checklist=Object.fromEntries(auditItems.map(([id])=>{const k='audit_'+id,v=values[k];delete values[k];return [id,v];}));
+    preparing=true;const button=f.querySelector('button');button.disabled=true;say('กำลังเตรียมรูปตรวจ…');
+    let photo;
+    try {
+      if(photoCache?.file!==file){
+        const x=await compressImageToUnder1MB(file,256*1024);
+        photoCache={file,photo:{mimeType:x.mimeType,base64:x.base64}};
+      }
+      photo=photoCache.photo;
+    }catch{say('อ่านรูปไม่ได้ กรุณาเลือกรูปใหม่');}
+    finally{preparing=false;button.disabled=false;}
+    if(photo)commit({...values,inspectionPhoto:photo},'inspect');
+  });
   el('fix').addEventListener('submit',ev=>{ev.preventDefault();commit(Object.fromEntries(new FormData(ev.currentTarget)),'fix');});
+  }
   el('ack').addEventListener('click',()=>commit({},null,Number(el('ack-stage').value)));
+  document.addEventListener('wp-feed-open',ev=>{
+    if(busy||preparing)return;
+    const {id,site}=ev.detail;
+    choosePoint(String(site));
+    el('id').value=id;
+    el('find').requestSubmit();
+    el('find').scrollIntoView({block:'start',behavior:'instant'});
+  });
   document.addEventListener('wp-wash-saved',ev=>{
     el('id').value=ev.detail.id;
     choosePoint(ev.detail.sites.length===1 ? String(ev.detail.sites[0].id) : '');
   });
 })();
-
 async function compressImageToUnder1MB(file, maxBytes = 1024 * 1024) {
     const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -989,6 +1125,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const workDateInput = document.getElementById("workDate");
     workDateInput.value = today();
     const workTimeInput = document.getElementById("workTime");
+    const workEndTime = document.getElementById("workEndTime");
 
     const operatorNameInput = document.getElementById("operatorName");
     const coworkerInput = document.getElementById("coworkerInput");
@@ -1009,20 +1146,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     async function verifyAccount() {
         if(sending||checking)return;
-        checking=true;proof="";submitBtn.disabled=true;accountCheck.disabled=true;operatorNameInput.value="";
-        accountStatus.textContent="กำลังตรวจบทบาททดสอบ…";
+        checking=true;proof="";submitBtn.disabled=true;accountCheck && (accountCheck.disabled=true);operatorNameInput.value="";
+        accountStatus.textContent="กำลังเปิดฟอร์ม…";
         try {
             const result=await WastePointRelay.request({action:"wastePointFormAccess",draftId:requestId});
             if(!result?.authorized || result.version!==3 || !/^[a-f0-9]{64}$/.test(result.accountProof) || !result.staffName)throw Error("ยังยืนยันบัญชีไม่ได้");
             proof=result.accountProof;
             operatorNameInput.value=result.staffName;
-            accountStatus.textContent="ยืนยันบทบาททดสอบแล้ว";
+            accountStatus.textContent="พร้อมบันทึก";
             submitBtn.disabled=false;
         } catch(err) {
-            accountStatus.textContent=err.message || "เลือกบทบาททดสอบ";
-        } finally { checking=false;accountCheck.disabled=false; }
+            accountStatus.textContent=err.message || "กรุณาลงชื่อเข้าใช้บัญชีมหิดล";
+        } finally { checking=false;accountCheck && (accountCheck.disabled=false); }
     }
-    accountCheck.addEventListener("click",()=>void verifyAccount());
+    accountCheck?.addEventListener("click",()=>void verifyAccount());
     let selectedStations = [];
     let selectedCleaningResult = "";
     let selectedCoworkers = [];
@@ -1311,10 +1448,11 @@ document.addEventListener("DOMContentLoaded", () => {
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!proof || sending || submitBtn.disabled) return;
-        if (!selectedStations.length || !workDateInput.value || !workTimeInput.value || !selectedCleaningResult) {
-            saveStatus.textContent="เลือกจุด วันที่ เวลา และผลการทำความสะอาดให้ครบ";
+        if (!selectedStations.length || !workDateInput.value || !workTimeInput.value || !workEndTime.value || !selectedCleaningResult) {
+            saveStatus.textContent="เลือกจุด วันที่ เวลาเริ่ม–เสร็จ และผลการทำความสะอาดให้ครบ";
             return;
         }
+        if (workEndTime.value < workTimeInput.value) {saveStatus.textContent="เวลาล้างเสร็จต้องไม่ก่อนเวลาเริ่มล้าง";workEndTime.focus();return;}
         if (selectedCleaningResult!==cleared && !reason.value.trim()) {
             saveStatus.textContent="ระบุรายละเอียดที่ยังทำไม่เสร็จ";reason.focus();return;
         }
@@ -1329,7 +1467,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return {id:Number(name.split(" ")[0]),pickup:x.collectStatus,before:picture(x.beforePhoto),after:picture(x.afterPhoto),
                     original:{overflow:x.garbageOverflow,water:x.stagnantWater,odor:x.odorPest}};
         });
-        const payload={type:"clean",payloadVersion:2,requestId,workDate:workDateInput.value,workTime:workTimeInput.value,
+        const payload={type:"clean",payloadVersion:2,requestId,workDate:workDateInput.value,workTime:workTimeInput.value,workEndTime:workEndTime.value,
                        cleaning:selectedCleaningResult,reason:reason.value.trim(),originalCrew:selectedCoworkers.slice(),sites};
         sending=true;form.setAttribute("aria-busy","true");submitBtn.textContent="กำลังบันทึก…";
         saveStatus.textContent="รอระบบยืนยันการบันทึก";
@@ -1367,6 +1505,7 @@ document.addEventListener("DOMContentLoaded", () => {
             coworkerInput.value = "";
             workDateInput.value = today();
             workTimeInput.value = "";
+            workEndTime.value = "";
 
             Object.keys(stationDetailsMap).forEach((k) => {
                 stationDetailsMap[k] = {
@@ -1392,8 +1531,71 @@ document.addEventListener("DOMContentLoaded", () => {
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
     });
+    window.addEventListener("online",()=>{if(!proof)void verifyAccount();});
     void verifyAccount();
 });
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const review=$('wpr'), list=$('wp-feed-list'), status=$('wp-feed-status'), alert=$('wp-feed-alert'), refresh=$('wp-feed-refresh');
+  let timer, running=false, stopped=false, day='', signature='', seen=new Set(), failures=0;
+  const active=()=>!review.hidden&&!document.hidden;
+  const schedule=ms=>{clearTimeout(timer);if(active()&&!stopped)timer=setTimeout(poll,ms);};
+  function clear(){
+    list.replaceChildren();alert.hidden=true;alert.textContent='';signature='';day='';seen=new Set();
+  }
+  function render(x){
+    if(x?.allowed!==true){stopped=true;clear();status.textContent='บัญชีนี้ไม่มีสิทธิ์ดูรายการล้าง';return;}
+    if(!Array.isArray(x.items)||!/^\d{4}-\d{2}-\d{2}$/.test(x.day))throw Error('ข้อมูลรายการไม่ครบ');
+    if(day!==x.day){clear();day=x.day;}
+    if(document.body.dataset.view==='lead'&&!['unit','work'].includes(x.role)){
+      stopped=true;clear();status.textContent='หน้านี้สำหรับหัวหน้าหน่วยและหัวหน้างาน';return;
+    }
+    const allowedIds=new Set(CONFIG.STATIONS.map(n=>Number(n.split(' ')[0])));
+    const items=x.items.slice(0,40).filter(i=>i&&/^WP-[0-9a-f]{32}$/.test(i.id)&&allowedIds.has(i.site));
+    const nextSignature=JSON.stringify(items);
+    const key=i=>i.id+':'+i.site;
+    const fresh=signature?items.filter(i=>!seen.has(key(i))):[];
+    items.forEach(i=>seen.add(key(i)));
+    if(nextSignature!==signature){
+      signature=nextSignature;
+      const focused=document.activeElement?.dataset?.key;
+      list.replaceChildren(...items.map(i=>{
+        const li=document.createElement('li'), b=document.createElement('button');
+        const name=CONFIG.STATIONS.find(n=>Number(n.split(' ')[0])===i.site);
+        b.type='button';b.dataset.key=key(i);
+        b.textContent=[name,i.time?i.time+' น.':'','เปิดตรวจ'].filter(Boolean).join(' · ');
+        b.addEventListener('click',()=>{if(review.getAttribute('aria-busy')==='true')return;alert.hidden=true;alert.textContent='';document.dispatchEvent(new CustomEvent('wp-feed-open',{detail:{id:i.id,site:i.site}}));});
+        li.append(b);return li;
+      }));
+      if(focused) Array.from(list.querySelectorAll('button')).find(b=>b.dataset.key===focused)?.focus({preventScroll:true});
+    }
+    if(fresh.length){alert.hidden=false;alert.textContent='มีรายงานล้างเสร็จใหม่ '+fresh.length+' จุด';}
+    status.textContent=items.length?'รายการล่าสุด '+items.length+' จุด · อัปเดตอัตโนมัติเมื่อเปิดหน้านี้':'ยังไม่มีรายงานล้างเสร็จของวันนี้';
+  }
+  async function poll(){
+    clearTimeout(timer);
+    if(!active()||running||stopped)return;
+    running=true;refresh.disabled=true;
+    try{
+      const x=await WastePointRelay.request({action:'wastePointReviewFeed'},15000);
+      if(active())render(x);
+      failures=0;
+    }catch(e){
+      failures++;
+      if(active()){
+        if(['WASTE_POINT_SIGNIN','WASTE_POINT_ACCOUNT_CHANGED'].includes(e?.code)){clear();stopped=true;}
+        status.textContent='อัปเดตไม่ได้ · กดรีเฟรชเพื่อลองใหม่';
+      }
+    }finally{running=false;refresh.disabled=false;schedule(failures?Math.min(60000,8000*2**Math.min(failures,3)):8000);}
+  }
+  refresh.addEventListener('click',()=>{stopped=false;void poll();});
+  $('wp-open-review')?.addEventListener('click',()=>{stopped=false;setTimeout(poll,0);});
+  $('wp-open-field')?.addEventListener('click',()=>clearTimeout(timer));
+  document.addEventListener('visibilitychange',()=>active()?void poll():clearTimeout(timer));
+  if(document.body.dataset.view==='lead')document.addEventListener('DOMContentLoaded',()=>void poll());
+  document.addEventListener('wp-wash-saved',()=>{if(active())void poll();});
+})();
 
 </script>
 </body>
