@@ -568,6 +568,12 @@ body {display:block;min-height:100dvh;padding:clamp(8px,3vw,24px);
 .wp-inspect-ph{display:grid;place-items:center;color:#715f8b;font-size:.77rem}.wp-inspect-card .wp-inspect-state{font-weight:700;color:#5630a1}
 a.wp-inspect-card:focus-visible{outline:2px solid #6437da;outline-offset:2px}
 
+.wp-ppe{background:#f8f4ff;border:1px solid #e9dff8;border-radius:15px;padding:13px;margin:0 0 18px}
+.wp-ppe legend{color:#4f2b95;font-weight:700;padding-inline:7px}
+.wp-ppe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+.wp-ppe label select,.wp-ppe textarea{display:block;width:100%;margin-top:4px;padding:7px}
+.wp-ppe-grid label:last-child{grid-column:1/-1}
+
 .wp-demo-note{padding:9px 12px;background:#f4edff;color:#452b7b;border-radius:11px;font-size:.87rem}
 .wp-demo-links{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 14px}
 .wp-demo-links a{display:grid;place-items:center;min-height:44px;padding:0 9px;color:#492b9c;font-weight:700;border-radius:10px;background:#f1eafa;text-decoration:none;font-size:.87rem}
@@ -577,7 +583,7 @@ a.wp-inspect-card:focus-visible{outline:2px solid #6437da;outline-offset:2px}
 #wp-demo-seed{margin-bottom:12px}
 </style></head><body><script>const CONFIG={"MAX_IMAGE_BYTES": 56000, "STATIONS": ["2 วงเวียนทางออกประตู 6", "4 หน้ากองกายภาพและสิ่งแวดล้อม", "5 หลังอาคารวิจัยประชากรและสังคม", "6 หลังอาคารวิจัยภาษาและวัฒนธรรมเอเชีย", "7 หลังอาคารสำนักงานอธิการบดี"], "COLLECT_STATUS_OPTIONS": ["เก็บ", "ไม่เก็บ"], "GARBAGE_OVERFLOW_OPTIONS": ["ขยะไม่ล้น", "ขยะล้นถัง"], "STAGNANT_WATER_OPTIONS": ["ไม่มีน้ำขัง", "มีน้ำขัง"], "ODOR_PEST_OPTIONS": ["มีกลิ่น", "ไม่มีกลิ่น"], "CLEANING_RESULTS": ["ล้างทำความสะอาดแล้ว", "เก็บกวาดหรือทำความสะอาดบางส่วน", "ยังไม่ได้ทำ"], "STAFF_LIST": ["ผู้ปฏิบัติงานตัวอย่าง A", "ผู้ปฏิบัติงานตัวอย่าง B"]};
 const DEMO_JPEG="data:image/jpeg;base64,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";
-const DEMO_TEMPLATES={"lead": "\n    <main class=\"container wp-shell\">\n        <header class=\"wp-header\">\n          <span class=\"wp-mark\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19c1-6 5-10 11-13M6 16C3 8 10 4 20 4c0 8-4 15-14 12Z\"/><\/svg><\/span>\n          <div><div class=\"wp-brand\">MU <em>Waste<\/em><\/div><small>กองกายภาพและสิ่งแวดล้อม · มหาวิทยาลัยมหิดล<\/small><\/div>\n        <\/header>\n        <div class=\"wp-body\"><div class=\"wp-demo-note\">โหมดทดลอง · ใช้ข้อมูลและรูปตัวอย่าง ไม่เชื่อมชีทจริง<\/div><label class=\"wp-demo-role\">บทบาททดลอง <select id=\"wp-demo-role\"><option value=\"unit\">หัวหน้าหน่วย<\/option><option value=\"work\">หัวหน้างาน<\/option><\/select><\/label>\n        <h1>ดูการปฏิบัติงาน<\/h1>\n        <p class=\"wp-hint\">เปิดเคสเพื่อดูรูป หลักฐาน เวลา และไทม์ไลน์ ก่อนกดรับทราบในบทบาทของคุณ<\/p>\n<section id=\"wpr\" aria-labelledby=\"wpr-title\" class=\"wp-lead-view\">\n  <h2 id=\"wpr-title\" tabindex=\"-1\">งานจุดพักขยะ<\/h2>\n  <p class=\"wp-hint\">ดูงานล้างได้ทันที กดรับทราบได้เมื่อมีผลตรวจแล้ว ไม่ต้องรออีกหัวหน้ากด<\/p>\n  <section class=\"wp-feed\" aria-labelledby=\"wp-feed-title\">\n    <div class=\"wp-feed-head\"><h3 id=\"wp-feed-title\">ล้างเสร็จวันนี้<\/h3><button type=\"button\" id=\"wp-feed-refresh\">รีเฟรช<\/button><\/div>\n    <p id=\"wp-feed-alert\" role=\"status\" aria-live=\"polite\" hidden><\/p>\n    <p id=\"wp-feed-status\" class=\"wp-hint\">กำลังรอเปิดหน้าคนไปตรวจ<\/p>\n    <ul id=\"wp-feed-list\"><\/ul>\n  <\/section>\n  <p class=\"wp-hint\">หรือค้นด้วยจุดและเลขบันทึก<\/p>\n  <div id=\"wp-review-points\" class=\"vertical-choice-group\" aria-label=\"เลือกจุดที่จะตรวจ\"><\/div>\n  <form id=\"wpr-find\" hidden>\n    <p id=\"wp-review-point-label\" class=\"wp-selected-point\"><\/p>\n    <label>เลขบันทึกการล้าง <input id=\"wpr-id\" name=\"record\" required maxlength=\"35\" pattern=\"WP-[0-9a-fA-F]{32}\" placeholder=\"WP-…\"><\/label>\n    <select id=\"wpr-site\" aria-label=\"จุดพักขยะ\" hidden><\/select>\n    <button>เปิดรายการ<\/button>\n  <\/form>\n  <p id=\"wpr-status\" role=\"status\" aria-live=\"polite\"><\/p>\n  <section id=\"wpr-record\" hidden>\n    <div class=\"wp-case-summary\"><small>เคสตรวจหลังล้าง<\/small><h3 id=\"wpr-location\"><\/h3><p id=\"wpr-base\"><\/p>\n    <p id=\"wpr-case-state\" class=\"wp-case-state\"><\/p><p id=\"wpr-wash-detail\" hidden><\/p>\n    <dl id=\"wpr-wash-times\" class=\"wp-time-grid\"><\/dl><\/div>\n    <div class=\"wp-photo-links\"><a id=\"wpr-before\" hidden target=\"_blank\" rel=\"noopener noreferrer\">รูปก่อนล้าง<\/a><a id=\"wpr-photo\" hidden target=\"_blank\" rel=\"noopener noreferrer\">รูปหลังล้าง<\/a><\/div>\n    <div class=\"wp-ack-box\"><h4>การรับทราบของหัวหน้า<\/h4><ul class=\"wp-ack-roles\"><li id=\"wpr-ack-unit-status\"><\/li><li id=\"wpr-ack-work-status\"><\/li><\/ul><p id=\"wpr-acks\"><\/p><\/div><h4>ไทม์ไลน์ของเคส<\/h4><ol id=\"wpr-history\"><\/ol>\n    <select id=\"wpr-ack-stage\" aria-label=\"ผลตรวจล่าสุดที่จะรับทราบ\" hidden><\/select>\n    <button id=\"wpr-ack\" type=\"button\" hidden>รับทราบ<\/button>\n  <\/section>\n<\/section>\n        <\/div>\n    <\/main>\n"};
+const DEMO_TEMPLATES={"lead": "\n    <main class=\"container wp-shell\">\n        <header class=\"wp-header\">\n          <span class=\"wp-mark\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19c1-6 5-10 11-13M6 16C3 8 10 4 20 4c0 8-4 15-14 12Z\"/><\/svg><\/span>\n          <div><div class=\"wp-brand\">MU <em>Waste<\/em><\/div><small>กองกายภาพและสิ่งแวดล้อม · มหาวิทยาลัยมหิดล<\/small><\/div>\n        <\/header>\n        <div class=\"wp-body\"><div class=\"wp-demo-note\">โหมดทดลอง · ใช้ข้อมูลและรูปตัวอย่าง ไม่เชื่อมชีทจริง<\/div><label class=\"wp-demo-role\">บทบาททดลอง <select id=\"wp-demo-role\"><option value=\"unit\">หัวหน้าหน่วย<\/option><option value=\"work\">หัวหน้างาน<\/option><\/select><\/label>\n        <h1>ดูการปฏิบัติงาน<\/h1>\n        <p class=\"wp-hint\">เปิดเคสเพื่อดูรูป หลักฐาน เวลา และไทม์ไลน์ ก่อนกดรับทราบในบทบาทของคุณ<\/p>\n<section id=\"wpr\" aria-labelledby=\"wpr-title\" class=\"wp-lead-view\">\n  <h2 id=\"wpr-title\" tabindex=\"-1\">งานจุดพักขยะ<\/h2>\n  <p class=\"wp-hint\">ดูงานล้างได้ทันที กดรับทราบได้เมื่อมีผลตรวจแล้ว ไม่ต้องรออีกหัวหน้ากด<\/p>\n  <section class=\"wp-feed\" aria-labelledby=\"wp-feed-title\">\n    <div class=\"wp-feed-head\"><h3 id=\"wp-feed-title\">ล้างเสร็จวันนี้<\/h3><button type=\"button\" id=\"wp-feed-refresh\">รีเฟรช<\/button><\/div>\n    <p id=\"wp-feed-alert\" role=\"status\" aria-live=\"polite\" hidden><\/p>\n    <p id=\"wp-feed-status\" class=\"wp-hint\">กำลังรอเปิดหน้าคนไปตรวจ<\/p>\n    <ul id=\"wp-feed-list\"><\/ul>\n  <\/section>\n  <p class=\"wp-hint\">หรือค้นด้วยจุดและเลขบันทึก<\/p>\n  <div id=\"wp-review-points\" class=\"vertical-choice-group\" aria-label=\"เลือกจุดที่จะตรวจ\"><\/div>\n  <form id=\"wpr-find\" hidden>\n    <p id=\"wp-review-point-label\" class=\"wp-selected-point\"><\/p>\n    <label>เลขบันทึกการล้าง <input id=\"wpr-id\" name=\"record\" required maxlength=\"35\" pattern=\"WP-[0-9a-fA-F]{32}\" placeholder=\"WP-…\"><\/label>\n    <select id=\"wpr-site\" aria-label=\"จุดพักขยะ\" hidden><\/select>\n    <button>เปิดรายการ<\/button>\n  <\/form>\n  <p id=\"wpr-status\" role=\"status\" aria-live=\"polite\"><\/p>\n  <section id=\"wpr-record\" hidden>\n    <div class=\"wp-case-summary\"><small>เคสตรวจหลังล้าง<\/small><h3 id=\"wpr-location\"><\/h3><p id=\"wpr-base\"><\/p>\n    <p id=\"wpr-case-state\" class=\"wp-case-state\"><\/p><p id=\"wpr-wash-detail\" hidden><\/p><p id=\"wpr-wash-ppe\" hidden><\/p>\n    <dl id=\"wpr-wash-times\" class=\"wp-time-grid\"><\/dl><\/div>\n    <div class=\"wp-photo-links\"><a id=\"wpr-before\" hidden target=\"_blank\" rel=\"noopener noreferrer\">รูปก่อนล้าง<\/a><a id=\"wpr-photo\" hidden target=\"_blank\" rel=\"noopener noreferrer\">รูปหลังล้าง<\/a><\/div>\n    <div class=\"wp-ack-box\"><h4>การรับทราบของหัวหน้า<\/h4><ul class=\"wp-ack-roles\"><li id=\"wpr-ack-unit-status\"><\/li><li id=\"wpr-ack-work-status\"><\/li><\/ul><p id=\"wpr-acks\"><\/p><\/div><h4>ไทม์ไลน์ของเคส<\/h4><ol id=\"wpr-history\"><\/ol>\n    <select id=\"wpr-ack-stage\" aria-label=\"ผลตรวจล่าสุดที่จะรับทราบ\" hidden><\/select>\n    <button id=\"wpr-ack\" type=\"button\" hidden>รับทราบ<\/button>\n  <\/section>\n<\/section>\n        <\/div>\n    <\/main>\n"};
 const demoView="lead";
 function wpReviewState_(items) {
   const steps=[{stage:0,event:'wash',result:''},...items.filter(e=>['inspect','fix'].includes(e[3])).map(e=>({stage:e[2],event:e[3],result:e[7]}))];
@@ -598,7 +604,7 @@ document.body.dataset.view={worker:'worker',check:'checker',lead:'lead'}[demoVie
 document.body.innerHTML=DEMO_TEMPLATES[demoView];
 (() => {
   'use strict';
-  const e=id=>document.getElementById(id), localKey='mu-waste-standalone-synthetic-v2';
+  const e=id=>document.getElementById(id), localKey='mu-waste-standalone-synthetic-v3';
   const tz='Asia/Bangkok', day=new Intl.DateTimeFormat('sv-SE',{timeZone:tz}).format(new Date());
   const now=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
   let role=demoView==='worker'?'worker':demoView==='check'?'inspect':'unit', model={day,records:[],saves:{}};
@@ -608,7 +614,8 @@ document.body.innerHTML=DEMO_TEMPLATES[demoView];
   const title=site=>CONFIG.STATIONS.find(x=>Number(x.split(' ')[0])===site)?.replace(/^\d+ /,'')||'';
   const caseKey=(id,site)=>id+':'+site;
   const get=(id,site)=>model.records.find(x=>caseKey(x.base.id,x.base.site)===caseKey(id,site));
-  const start=(id,site,washStart,washEnd,before,photo,washState='done')=>({washState,base:{id,site,location:title(site),operator:'คนหน้างานตัวอย่าง',washStart,washEnd,date:day,before,photo,washDetails:'ตัวอย่าง: ล้างพื้นและราง'},entries:[],keys:[]});
+  const fixturePpe={boots:'ใส่',mask:'ใส่',shield:'ใส่',gloves:'ไม่ได้ใส่',equipment:'พร้อมใช้',equipmentName:'อุปกรณ์ตัวอย่าง',note:'ตัวอย่าง: แจ้งหัวหน้าเพื่อนำอุปกรณ์มาให้ก่อนเริ่มงาน'};
+  const start=(id,site,washStart,washEnd,before,photo,washState='done',ppe=null)=>({washState,base:{id,site,location:title(site),operator:'คนหน้างานตัวอย่าง',washStart,washEnd,date:day,before,photo,ppe,washDetails:'ตัวอย่าง: ล้างพื้นและราง'},entries:[],keys:[]});
   const state=x=>wpReviewState_(x.entries);
   const sent=x=>({role,base:x.base,state:state(x),history:x.entries.map(r=>({stage:r[2],event:r[3],at:r[5],method:r[6],result:r[7],notes:r[8],owner:r[12],due:r[13],done:r[14],audit:r[15],actor:r[3]==='inspect'?'คนตรวจตัวอย่าง':''}))});
   window.WastePointRelay={request:async r=>{
@@ -621,7 +628,8 @@ document.body.innerHTML=DEMO_TEMPLATES[demoView];
       for(const s of p.sites){
         count+=Number(!!s.before)+Number(!!s.after);
         const washState=p.cleaning==='ล้างทำความสะอาดแล้ว'?'done':p.cleaning==='ยังไม่ได้ทำ'?'not':'partial';
-        model.records.unshift(start(id,s.id,p.workTime,p.workEndTime,s.before?'demo-image':'',s.after?'demo-image':'',washState));
+        const safe=Object.fromEntries(['boots','mask','shield','gloves','equipment'].map(k=>[k,String(p.ppe?.[k]||'').slice(0,20)]));
+        model.records.unshift(start(id,s.id,p.workTime,p.workEndTime,s.before?'demo-image':'',s.after?'demo-image':'',washState,{...safe,equipmentName:p.ppe?.equipmentName?'อุปกรณ์ตัวอย่าง':'',note:p.ppe?.note?'มีบันทึกการดำเนินการ (ตัวอย่าง)':''}));
       }
       const receipt={ok:true,id,siteCount:p.sites.length,photoCount:count};
       model.saves[p.requestId]=receipt;persist();return receipt;
@@ -658,7 +666,7 @@ document.body.innerHTML=DEMO_TEMPLATES[demoView];
     });
     e('wp-demo-seed')?.addEventListener('click',()=>{
       const id='WP-'+'0'.repeat(32);
-      if(!get(id,2)){model.records.unshift(start(id,4,'05:05','','','demo-image','not'));model.records.unshift(start(id,2,'05:00','05:30','demo-image','demo-image'));persist();}
+      if(!get(id,2)){model.records.unshift(start(id,4,'05:05','','','demo-image','not'));model.records.unshift(start(id,2,'05:00','05:30','demo-image','demo-image','done',fixturePpe));persist();}
       e('wp-demo-seed-status').textContent='สร้างเคสแล้ว เปิดลิงก์คนตรวจหรือหน้าดูการปฏิบัติงานในเบราว์เซอร์นี้';
     });
     e('wp-demo-fill')?.addEventListener('click',()=>{
@@ -1076,6 +1084,15 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     document.getElementById("wp-next").addEventListener("click",()=>{ if(selectedStations.length)step(true); });
     document.getElementById("wp-back").addEventListener("click",()=>step(false));
+    const ppeKeys=["boots","mask","shield","gloves","equipment"];
+    const ppeNote=document.getElementById("ppeNote");
+    function ppeAnswers(){
+        return Object.fromEntries(ppeKeys.map(key=>[key,form.elements["ppe_"+key].value]));
+    }
+    function validatePpeNotes(){
+        ppeNote.required=Object.values(ppeAnswers()).some(v=>v==="ไม่ได้ใส่"||v==="ไม่พร้อมใช้");
+    }
+    form.querySelector(".wp-ppe").addEventListener("change",validatePpeNotes);
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (sending || checking || submitBtn.disabled) return;
@@ -1092,6 +1109,10 @@ document.addEventListener("DOMContentLoaded", () => {
             saveStatus.textContent=selectedPhotoJobs.some(([,job])=>job.pending)?"รอให้ระบบเตรียมรูปเสร็จก่อนบันทึก":"มีรูปที่แนบไม่ได้ กรุณาเลือกไฟล์ใหม่ก่อนบันทึก";
             return;
         }
+        validatePpeNotes();
+        const missingPpe=ppeKeys.find(key=>!form.elements["ppe_"+key].value);
+        if(missingPpe){saveStatus.textContent="ตอบเช็กลิสต์ความปลอดภัยให้ครบ";form.elements["ppe_"+missingPpe].focus();return;}
+        if(ppeNote.required&&!ppeNote.value.trim()){saveStatus.textContent="ระบุสิ่งที่พบหรือการดำเนินการเมื่ออุปกรณ์ไม่ครบ";ppeNote.focus();return;}
         if (!proof) {await verifyAccount();if (!proof)return;}
         const picture = x => x ? {mimeType:x.mimeType,base64:x.base64} : null;
         const sites = selectedStations.map(name=>{
@@ -1099,11 +1120,11 @@ document.addEventListener("DOMContentLoaded", () => {
             return {id:Number(name.split(" ")[0]),pickup:x.collectStatus,before:picture(x.beforePhoto),after:picture(x.afterPhoto),
                     original:{overflow:x.garbageOverflow,water:x.stagnantWater,odor:x.odorPest}};
         });
-        const payload={type:"clean",payloadVersion:2,requestId,workDate:workDateInput.value,workTime:workTimeInput.value,workEndTime:workEndTime.value,workNotes:document.getElementById("workNotes").value.trim(),
+        const payload={type:"clean",payloadVersion:2,requestId,workDate:workDateInput.value,workTime:workTimeInput.value,workEndTime:workEndTime.value,workNotes:document.getElementById("workNotes").value.trim(),ppe:{...ppeAnswers(),equipmentName:document.getElementById("ppeEquipment").value.trim(),note:ppeNote.value.trim()},
                        cleaning:selectedCleaningResult,reason:reason.value.trim(),originalCrew:selectedCoworkers.slice(),sites};
         sending=true;form.setAttribute("aria-busy","true");submitBtn.textContent="กำลังบันทึก…";
         saveStatus.textContent="รอระบบยืนยันการบันทึก";
-        const inputs=[...form.querySelectorAll("button,input,textarea")].filter(x=>!x.disabled);
+        const inputs=[...form.querySelectorAll("button,input,textarea,select")].filter(x=>!x.disabled);
         inputs.forEach(x=>x.disabled=true);
         try {
             const receipt=await WastePointRelay.request({action:"wastePointOriginalSubmit",accountProof:proof,payload},120000);
@@ -1129,6 +1150,7 @@ document.addEventListener("DOMContentLoaded", () => {
             successPopup.classList.add("hidden");
             const priorName=operatorNameInput.value;
             form.reset();
+            validatePpeNotes();
             operatorNameInput.value=priorName;
             step(false);
 
@@ -1240,6 +1262,15 @@ document.addEventListener("DOMContentLoaded", () => {
     el('base').textContent = [base.id, base.date, base.operator].join(' · ');
     el('wash-detail').textContent=base.washDetails?'รายละเอียดงานล้าง: '+base.washDetails:'';
     el('wash-detail').hidden=!base.washDetails;
+    const ppe=el('wash-ppe');
+    if(ppe){
+      const values=base.ppe;
+      ppe.hidden=!values;
+      ppe.textContent=values?'PPE ที่ทีมล้างรายงาน: '+[
+        'บูท: '+values.boots,'หน้ากาก: '+values.mask,'เฟซชิลด์: '+values.shield,'ถุงมือกันบาด: '+values.gloves,
+        'อุปกรณ์ประจำงาน: '+values.equipment,values.equipmentName,values.note?'หมายเหตุ/การดำเนินการ: '+values.note:''
+      ].filter(Boolean).join(' · '):'';
+    }
     trustedLink(el('photo'),base.photo);trustedLink(el('before'),base.before);
     const parts=[['เริ่มล้าง',base.washStart],['ล้างเสร็จ',base.washEnd]];
     el('wash-times').replaceChildren(...parts.map(([k,v])=>{
