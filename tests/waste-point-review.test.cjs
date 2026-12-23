@@ -1,29 +1,37 @@
 const test=require('node:test'), a=require('node:assert/strict'), vm=require('node:vm'),fs=require('node:fs');
 const code=fs.readFileSync('apps-script/WastePointReview.gs','utf8');
+const crypto=require('node:crypto');
 const id='WP-'+ 'a'.repeat(32), id2='WP-'+ 'b'.repeat(32), roleMap={inspect:['inspect@mahidol.ac.th'],unit:['unit@mahidol.ac.th'],work:['work@mahidol.ac.th']};
-function fixture(){
+function fixture(legacy=false,duplicate=false){
  const operator=Array(29).fill('');Object.assign(operator,{0:id,2:'2026-12-22',3:'05:00',5:'2',8:'เจ้าหน้าที่ทดสอบ',15:'ล้างทำความสะอาดแล้ว'});
- const sheets=[sheet(7,'base',[Array(29).fill('header'),operator])];
+ const legacyHeaders=vm.runInNewContext(code+';WP_LEGACY_HEADERS');
+ const baseHeaders=legacy?Array.from(legacyHeaders):Array(29).fill('header');
+ const row2=['22/12/2026 05:00','2 จุดสอง','22 ธันวาคม พ.ศ. 2569','05:00–06:00','ผู้ล้างทดสอบ','','','','','','ล้างทำความสะอาดแล้ว','',''];
+ const row4=row2.slice();row4[1]='4 จุดสี่';
+ const sheets=[sheet(7,'base',legacy?[baseHeaders.slice(),row2,duplicate?row2.slice():row4]:[baseHeaders.slice(),operator])];
  function sheet(n,name,rows){
-   return {rows,getSheetId:()=>n,name,setFrozenRows(){},appendRow:r=>rows.push(r.slice()),getLastRow:()=>rows.length,
+   let cols=legacy?17:29;
+   return {rows,getSheetId:()=>n,name,getLastRow:()=>rows.length,getLastColumn:()=>Math.max(...rows.map(r=>r.length)),
+     getMaxColumns:()=>cols,insertColumnsAfter(_col,num){cols+=num;},
      getRange(start,col,height=1,width=1){return {
-       getDisplayValues:()=>rows.slice(start-1,start-1+height).map(r=>r.slice(col-1,col-1+width).map(String)),
-       getValues:()=>rows.slice(start-1,start-1+height).map(r=>r.slice(col-1,col-1+width)),
-       setValues(values){values.forEach((v,i)=>rows[start-1+i]=v.slice());},
-       createTextFinder(query){return {matchEntireCell(){return this;},findAll:()=>rows.slice(start-1,start-1+height).map((v,i)=>v[col-1]===query?{getRow:()=>start+i}:null).filter(Boolean)};}
+       getValue:()=>rows[start-1]?.[col-1]??'',
+       getDisplayValues:()=>rows.slice(start-1,start-1+height).map(r=>Array.from({length:width},(_,i)=>String(r[col-1+i]??''))),
+       setValues(values){values.forEach((v,i)=>v.forEach((val,j)=>{rows[start-1+i][col-1+j]=val;}));},
+       createTextFinder(query){let regex=false;return {matchEntireCell(){return this;},useRegularExpression(v){regex=v;return this;},
+       findAll:()=>rows.slice(start-1,start-1+height).map((v,i)=>(regex?new RegExp(query).test(v[col-1]):v[col-1]===query)?{getRow:()=>start+i}:null).filter(Boolean)};}
      };}};
  }
  const book={getSheets:()=>sheets,getSheetByName:n=>sheets.find(s=>s.name===n),insertSheet:n=>{const s=sheet(8,n,[]);sheets.push(s);return s;}};
  let email, lock=false;
- const ctx=vm.createContext({WASTE_POINT:{workbookId:'test',sheetId:7,sites:{2:'จุดสอง',4:'จุดสี่'},headers:Array(29)},wastePointIdentity_:()=>email,wastePointSheetText_:s=>typeof s==='string'&&/^[=+@-]/.test(s)?"'"+s:s,
+ const ctx=vm.createContext({WASTE_POINT:{workbookId:'test',sheetId:7,sites:{2:'จุดสอง',4:'จุดสี่'},headers:baseHeaders},wastePointIdentity_:()=>email,wastePointSheetText_:s=>typeof s==='string'&&/^[=+@-]/.test(s)?"'"+s:s,
  wastePointText_:(s,m,r)=>{s=String(s||'').trim();if(s.length>m||(r&&!s))throw Error('ข้อมูลไม่ครบ');return s;},
  PropertiesService:{getScriptProperties:()=>({getProperty:()=>JSON.stringify(roleMap)})},
- SpreadsheetApp:{openById:()=>book,flush(){}},Utilities:{formatDate:(d,t,f)=> f==='yyyy-MM-dd'?'2026-12-22':'2026-12-22 09:00:00'},wastePointDate_:v=>/^20\d{2}-\d{2}-\d{2}$/.test(v),
+ SpreadsheetApp:{openById:()=>book,flush(){}},Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(algo,v)=>Array.from(crypto.createHash(algo).update(v).digest()),formatDate:(d,t,f)=> f==='yyyy-MM-dd'?'2026-12-22':'2026-12-22 09:00:00'},wastePointDate_:v=>/^20\d{2}-\d{2}-\d{2}$/.test(v),
  LockService:{getScriptLock:()=>({waitLock(){a.equal(lock,false);lock=true;},releaseLock(){lock=false;}})}});
  vm.runInContext(code,ctx);
  const as=role=>{email=role+'@mahidol.ac.th';};
- let seq=0;const op=(action,stage,extra={})=>ctx.wpReviewCommit({id,site:2,action,stage,requestId:'synthetic-unique-fixture-'+(++seq),...extra});
- return {as,op,ctx,sheets};
+ let seq=0;const record=legacy?ctx.wpLegacyKey_(row2):id;const op=(action,stage,extra={})=>ctx.wpReviewCommit({id:record,site:2,action,stage,requestId:'synthetic-unique-fixture-'+(++seq),...extra});
+ return {as,op,ctx,sheets,record};
 }
 test('อีเมลเดียวสวมสองบทบาทไม่ได้',()=>{const {ctx}=fixture();a.equal(ctx.wpReviewRole_('x@mahidol.ac.th',{unit:['x@mahidol.ac.th'],work:['x@mahidol.ac.th']}),null);});
 test('คนนอกและข้อมูลคนละจุดถูกปฏิเสธ โดยไม่สร้างแถว',()=>{const {as,op,ctx,sheets}=fixture();as('other');a.throws(()=>ctx.wpReviewRead(id,2),/สิทธิ์/);as('unit');a.throws(()=>op('work',0),/สิทธิ์/);a.throws(()=>op('unit',0,{id:id2}),/ไม่พบ/);a.throws(()=>op('unit',0,{site:4}),/ไม่พบ/);a.equal(sheets.length,1);});
@@ -45,4 +53,21 @@ test('ตรวจหลังล้างได้เลย แก้ไขแ�
  const close=ctx.wpReviewRead(id,2);a.equal(close.state.label,'ผ่านและรับทราบครบ');a.equal(close.history.length,11);
  a.equal(close.history[0].owner,'ช่างเวรทดสอบ');a.equal(close.history[0].due,'2026-12-23');a.equal(close.history[1].done,'2026-12-22');
 });
-test('retry คำขอเดิมไม่สร้างหลักฐานซ้ำ',()=>{const {as,op,sheets}=fixture();as('unit');const req={requestId:'synthetic-idempotency-fixture-42'};op('unit',0,req);op('unit',0,req);a.equal(sheets[1].rows.length,2);a.throws(()=>op('unit',0),/รับทราบขั้นนี้แล้ว/);});
+test('retry คำขอเดิมไม่สร้างหลักฐานซ้ำ',()=>{const {as,op,sheets}=fixture();as('unit');const req={requestId:'synthetic-idempotency-fixture-42'};op('unit',0,req);op('unit',0,req);a.equal(sheets.length,1);a.equal(sheets[0].rows.length,2);a.equal(JSON.parse(sheets[0].rows[1].at(-1)).length,1);a.throws(()=>op('unit',0),/รับทราบขั้นนี้แล้ว/);});
+
+test('LEGACY: notify by Thai date and save only to the exact point row, not a new tab',()=>{
+ const {as,op,ctx,sheets,record}=fixture(true);
+ const rows=sheets[0].rows, fixed=rows[1].slice(), untouched=rows[2].slice();
+ as('inspect');const alerts=ctx.wpReviewFeed();
+ a.equal(alerts.items.length,2);a.equal(alerts.items[1].id,record);
+ a.throws(()=>op('inspect',0,{site:4,method:'ลงพื้นที่',result:'ผ่าน'}),/ไม่พบ/);
+ a.equal(op('inspect',0,{method:'ลงพื้นที่',result:'ผ่าน'}).state.stage,1);
+ a.deepEqual(rows[1].slice(0,13),fixed);a.deepEqual(rows[2],untouched);
+ a.equal(rows.length,3);a.equal(sheets.length,1);
+ a.equal(rows[1][13],'ตรวจผ่าน · ยังมีขั้นที่รอรับทราบ');
+});
+test('LEGACY: ambiguous duplicate never writes to either row',()=>{
+ const {as,op,sheets}=fixture(true,true);as('inspect');
+ a.throws(()=>op('inspect',0,{method:'ลงพื้นที่',result:'ผ่าน'}),/ซ้ำ/);
+ a.equal(sheets[0].rows[1].length,13);a.equal(sheets[0].rows[2].length,13);
+});

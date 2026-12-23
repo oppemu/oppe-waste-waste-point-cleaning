@@ -4,9 +4,9 @@ function row(id,day,site,state,time='05:01'){const a=Array(16).fill('');[a[0],a[
 const a='WP-'+'a'.repeat(32),b='WP-'+'b'.repeat(32),t='2026-12-23',yes='ล้างทำความสะอาดแล้ว';
 function harness(email,rows){
  let reads=0;
- const context=vm.createContext({WASTE_POINT:{sites:{2:'จุดสอง',4:'จุดสี่'},workbookId:'mock',sheetId:11},
+ const context=vm.createContext({WASTE_POINT:{headers:Array(29).fill('header'),sites:{2:'จุดสอง',4:'จุดสี่'},workbookId:'mock',sheetId:11},
   wastePointIdentity_:()=>email, PropertiesService:{getScriptProperties:()=>({getProperty:()=>JSON.stringify({inspect:['test@mahidol.ac.th']})})},
-  Utilities:{formatDate:()=>t},SpreadsheetApp:{openById:()=>{reads++;return {getSheets:()=>[{getSheetId:()=>11,getLastRow:()=>rows.length+1,getRange:()=>({getValues:()=>rows})}]}}},
+  Utilities:{formatDate:()=>t},SpreadsheetApp:{openById:()=>{reads++;return {getSheets:()=>[{getSheetId:()=>11,getLastRow:()=>rows.length+1,getLastColumn:()=>29,getRange:(r)=>({getDisplayValues:()=>r===1?[Array(29).fill('header')]:rows})}]}}},
  });
  vm.runInContext(src,context);
  return {call:()=>JSON.parse(JSON.stringify(context.wpReviewFeed())),reads:()=>reads};
