@@ -30,3 +30,5 @@ Three distinct entry URLs: worker index.html, inspector review.html, and head da
 The lead page starts with a separate “งานจุดพักขยะ” section. Other forms are not queried or displayed. If added later, give them distinct source keys, links, role policies, and sections; do not insert their records into the waste-point journal.
 
 Acknowledgements store the authorized role and timestamp only, not the head’s name or email. Inspector identification remains from the existing session. The visitor never has to type or verify a head name in these pages.
+
+The inspector landing is a status card board, not a search form. The save hook snapshots name, times, status, and a restricted Drive photo reference from the matching confirmed rows once; the periodic notice feed reads only Script Properties. A genuine unwashed/partial report is distinct from no report today. Only a completed report can open a post-wash check.

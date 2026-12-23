@@ -559,3 +559,8 @@ body {display:block;min-height:100dvh;padding:clamp(8px,3vw,24px);
 .wp-photo-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .wp-photo-links a,.wp-shell #wpr-history .wp-review-photo{display:flex;flex-direction:column;align-items:start;justify-content:center;margin:6px 0;padding:7px;background:#fff;border-radius:10px}
 .wp-lead-view img{display:block;width:min(100%,240px);height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px;margin-bottom:6px;background:#f4edff}
+.wp-inspect-card{display:grid;grid-template-columns:78px minmax(0,1fr);gap:11px;align-items:center;padding:10px;border:1px solid #e8dff5;background:#fff;border-radius:13px;color:#32204f;text-decoration:none;min-height:76px}
+.wp-inspect-card>div{display:grid;gap:4px}.wp-inspect-card strong{color:#32204f;font-size:.96rem}.wp-inspect-card div>span{font-size:.82rem;color:#514066}
+.wp-inspect-card img,.wp-inspect-ph{height:64px;width:78px;border-radius:8px;object-fit:cover;background:#f0eafa}
+.wp-inspect-ph{display:grid;place-items:center;color:#715f8b;font-size:.77rem}.wp-inspect-card .wp-inspect-state{font-weight:700;color:#5630a1}
+a.wp-inspect-card:focus-visible{outline:2px solid #6437da;outline-offset:2px}

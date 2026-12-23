@@ -314,6 +314,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function renderCleaningResultButtons() {
         reasonGroup.hidden = !selectedCleaningResult || selectedCleaningResult === cleared;
+        workEndTime.closest('.form-group').hidden=selectedCleaningResult==='ยังไม่ได้ทำ';
+        if(selectedCleaningResult==='ยังไม่ได้ทำ')workEndTime.value='';
+        document.querySelector('label[for="workTime"]').textContent=selectedCleaningResult==='ยังไม่ได้ทำ'?'เวลารายงาน':'เวลาเริ่มล้าง';
         cleaningResultGroup.innerHTML = "";
         cleaningResults.forEach((resText) => {
             const btn = document.createElement("button");
@@ -345,11 +348,11 @@ document.addEventListener("DOMContentLoaded", () => {
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (sending || checking || submitBtn.disabled) return;
-        if (!selectedStations.length || !workDateInput.value || !workTimeInput.value || !workEndTime.value || !selectedCleaningResult) {
+        if (!selectedStations.length || !workDateInput.value || !workTimeInput.value || !selectedCleaningResult || (selectedCleaningResult===cleared&&!workEndTime.value)) {
             saveStatus.textContent="เลือกจุด วันที่ เวลาเริ่ม–เสร็จ และผลการทำความสะอาดให้ครบ";
             return;
         }
-        if (workEndTime.value < workTimeInput.value) {saveStatus.textContent="เวลาล้างเสร็จต้องไม่ก่อนเวลาเริ่มล้าง";workEndTime.focus();return;}
+        if (workEndTime.value && workEndTime.value < workTimeInput.value) {saveStatus.textContent="เวลาล้างเสร็จต้องไม่ก่อนเวลาเริ่มล้าง";workEndTime.focus();return;}
         if (selectedCleaningResult!==cleared && !reason.value.trim()) {
             saveStatus.textContent="ระบุรายละเอียดที่ยังทำไม่เสร็จ";reason.focus();return;
         }

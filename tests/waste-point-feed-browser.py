@@ -54,13 +54,13 @@ with sync_playwright() as p:
  x.locator('#wp-next').click();x.locator('#workTime').fill('05:00');x.locator('#workEndTime').fill('05:30')
  x.get_by_role('button',name='ล้างทำความสะอาดแล้ว',exact=True).click();x.locator('#submitBtn').click()
  expect(x.locator('#wp-receipt')).to_contain_text(token)
- expect(y.locator('#wp-feed-alert')).to_have_text('มีรายงานล้างเสร็จใหม่ 2 จุด',timeout=12000)
- expect(y.locator('#wp-feed-list button')).to_have_count(2)
- y.locator('#wp-feed-list button').nth(1).click()
+ expect(y.locator('#wp-feed-alert')).to_have_text('มีรายงานงานล้างใหม่ 2 รายการ',timeout=12000)
+ expect(y.locator('#wp-feed-list a')).to_have_count(2)
+ y.locator('#wp-feed-list a').nth(1).click()
  expect(y.locator('#wpr-status')).to_have_text('รอตรวจหลังล้าง')
  expect(y.locator('#wpr-id')).to_have_value(token)
  assert deliveries==[('reviewer',token,4)],deliveries
- y.locator('#wp-feed-refresh').click()
+ assert y.locator('#wp-feed-refresh').count()==0
  expect(y.locator('#wp-feed-alert')).not_to_be_visible()
  h=bind(b.new_context(viewport={'width':360,'height':900}),'unit')
  k=bind(b.new_context(viewport={'width':360,'height':900}),'work')

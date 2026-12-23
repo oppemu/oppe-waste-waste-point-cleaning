@@ -56,7 +56,7 @@
     el('site').value=id;
     for(const btn of pointList.children)btn.setAttribute('aria-pressed',String(btn.dataset.point===id));
     const selected=el('site').selectedOptions[0];
-    el('find').hidden=!el('site').value;
+    el('find').hidden=document.body.dataset.view==='checker'||!el('site').value;
     pointLabel.textContent=selected?.value ? selected.textContent : '';
     if(!current || String(current.base.site)!==id){
       current=null;pending=null;delete root.dataset.caseKey;el('record').hidden=true;
@@ -120,7 +120,9 @@
     el('ack').textContent='รับทราบในฐานะ'+(roles[role]||'');
     if(!leadMode())updateCorrective();
     el('case-state').textContent=state.label;
+    const changed=root.dataset.caseKey!==base.id+':'+base.site;
     root.dataset.caseKey=base.id+':'+base.site;
+    if(changed&&document.body.dataset.view==='checker')el('record').scrollIntoView({block:'start',behavior:'instant'});
     say(state.label);
   }
   async function run(task) {
@@ -194,7 +196,7 @@
     choosePoint(String(site));
     el('id').value=id;
     el('find').requestSubmit();
-    el('find').scrollIntoView({block:'start',behavior:'instant'});
+    if(document.body.dataset.view!=='checker')el('find').scrollIntoView({block:'start',behavior:'instant'});
   });
   document.addEventListener('wp-feed-case-changed',ev=>{
     const {id,site}=ev.detail;

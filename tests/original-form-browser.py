@@ -25,6 +25,7 @@ window.WastePointRelay={request: async msg=>{
   if(p.requestId!==firstAttempt)throw Error('duplicate request id');
   return {ok:true,id:record,siteCount:2,photoCount:4};
  }
+ if(msg.action==='wastePointReviewFeed')return {allowed:true,role:'inspect',day:'2026-12-22',items:[{id:record,site:2,washState:'done',time:'05:30',startTime:'05:00',operator:'ผู้ทดสอบ'}]};
  if(msg.action==='wastePointReviewRead'){
    if(msg.id!==record||msg.site!==2)throw Error('different source record');
    return {role:'inspect',base:{id:record,site:2,location:'วงเวียนทางออกประตู 6',date:'2026-12-22',time:'05:00',operator:'ข้อมูลจำลอง',photo},state:{stage:0,unit:true,work:true,canInspect:true,label:'รอตรวจหลังล้าง'},history:[]};
@@ -83,10 +84,7 @@ with sync_playwright() as p:
         receipt=page.locator('#wp-receipt').text_content().split()[-1]
         page.goto(f'http://127.0.0.1:{server.server_port}/modules/waste-point-cleaning/review.html')
         assert page.locator('#wasteStationForm').count()==0
-        page.locator('#wp-review-points').get_by_role('button',name='2 วงเวียนทางออกประตู 6',exact=True).click()
-        expect(page.locator('#wp-review-point-label')).to_contain_text('วงเวียนทางออกประตู 6')
-        page.locator('#wpr-id').fill(receipt)
-        page.get_by_role('button',name='เปิดรายการ').click()
+        page.locator('#wp-feed-list a').first.click()
         expect(page.locator('#wpr-case-state')).to_have_text('รอตรวจหลังล้าง')
         expect(page.locator('#wpr-check')).to_be_visible()
         expect(page.locator("#wpr-ack-unit-status")).to_have_text("รอผลตรวจ · หัวหน้าหน่วย")

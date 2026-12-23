@@ -17,7 +17,7 @@ def patch_main(s):
       case 'wastePointFormAccess':
       case 'wastePointOriginalSubmit':
       case 'wastePointFormSubmit': {""")
-    return once(s,"        return {ok:true,result:submitWastePoint(request.payload)};", """        if(request.action==='wastePointOriginalSubmit' && (request.payload.type!=='clean'||!wpValidTime_(request.payload.workTime)||!wpValidTime_(request.payload.workEndTime)||request.payload.workEndTime<request.payload.workTime||!Array.isArray(request.payload.originalCrew)||!Array.isArray(request.payload.sites)||!request.payload.sites.every(site=>site&&site.original)))unifiedFail_('WASTE_POINT_REQUEST','รายละเอียดจุดไม่ถูกต้อง');
+    return once(s,"        return {ok:true,result:submitWastePoint(request.payload)};", """        if(request.action==='wastePointOriginalSubmit' && (request.payload.type!=='clean'||!wpValidTime_(request.payload.workTime)||(request.payload.cleaning==='ล้างทำความสะอาดแล้ว'&&!wpValidTime_(request.payload.workEndTime))||(request.payload.workEndTime&&(!wpValidTime_(request.payload.workEndTime)||request.payload.workEndTime<request.payload.workTime))||!Array.isArray(request.payload.originalCrew)||!Array.isArray(request.payload.sites)||!request.payload.sites.every(site=>site&&site.original)))unifiedFail_('WASTE_POINT_REQUEST','รายละเอียดจุดไม่ถูกต้อง');
         // Legacy clients cannot set the fields used by the original public form's authenticated route.
         const payload=request.action==='wastePointOriginalSubmit'?request.payload:{...request.payload,originalCrew:null,sites:Array.isArray(request.payload.sites)?request.payload.sites.map(s=>s&&({...s,original:null})):request.payload.sites};
         const receipt=submitWastePoint(payload);

@@ -228,7 +228,7 @@ function wpReviewCompletedRows_(rows,today,legacy=false) {
   return results;
 }
 const WP_NOTICE_STATE='WP_REVIEW_NOTICE_STATE';
-function wpReviewEnqueue_(today,id,sites,time) {
+function wpReviewEnqueue_(today,id,sites,time,details={}) {
   const lock=LockService.getScriptLock();lock.waitLock(5000);
   try {
     const props=PropertiesService.getScriptProperties();
@@ -238,16 +238,42 @@ function wpReviewEnqueue_(today,id,sites,time) {
     for(const site of sites){
       if(!/^WP-[0-9a-f]{32}$/.test(id)||!Object.prototype.hasOwnProperty.call(WASTE_POINT.sites,site))continue;
       const key=id+':'+site;
-      if(!index.has(key)){items.unshift({id,site,time,version:0,state:'wash'});index.add(key);}
+      if(!index.has(key)){items.unshift({id,site,time,version:0,state:'wash',...(details[site]||{})});index.add(key);}
     }
-    props.setProperty(WP_NOTICE_STATE,JSON.stringify({day:today,items:items.slice(0,25)}));
+    props.setProperty(WP_NOTICE_STATE,JSON.stringify({day:today,items:items.slice(0,15)}));
   } finally {lock.releaseLock();}
 }
+function wpReviewDriveId_(raw){
+  const m=String(raw||'').match(/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{8,100})(?:[/?#]|$)/);
+  const o=String(raw||'').match(/^https:\/\/drive\.google\.com\/open\?id=([A-Za-z0-9_-]{8,100})(?:[&#]|$)/);
+  return m?.[1]||o?.[1]||'';
+}
+function wpReviewSnapshots_(id,sites,payload,kind) {
+  const table=wpReviewSheet_(SpreadsheetApp.openById(WASTE_POINT.workbookId)), sh=table.sheet;
+  if(table.legacy)throw Error('ต้องเชื่อมตัวบันทึกโครงสร้างเดิมก่อนแจ้งเตือน');
+  if(sh.getLastRow()<2)throw Error('ไม่พบแถวที่ยืนยันแล้ว');
+  const hits=sh.getRange(2,1,sh.getLastRow()-1,1).createTextFinder(id).matchEntireCell(true).findAll();
+  if(hits.length!==sites.length)throw Error('จำนวนแถวไม่ตรงกับผลบันทึก');
+  const lo=Math.min(...hits.map(x=>x.getRow())),hi=Math.max(...hits.map(x=>x.getRow()));
+  const batch=hi-lo<=15?sh.getRange(lo,1,hi-lo+1,table.width).getDisplayValues():null;
+  const details={};
+  for(const hit of hits){
+    const r=batch?.[hit.getRow()-lo]||sh.getRange(hit.getRow(),1,1,table.width).getDisplayValues()[0];
+    const site=Number(r[5]);if(r[0]!==id||!sites.includes(site)||details[site])throw Error('จุดในชีทไม่ตรงกับรายงาน');
+    if(r[15]!==payload.cleaning)throw Error('สถานะในชีทไม่ตรงกับรายงาน');
+    details[site]={washState:kind,startTime:String(r[3]||payload.workTime||'').slice(0,24),operator:String(r[8]||'').slice(0,55),photoId:wpReviewDriveId_(r[27])||wpReviewDriveId_(r[26])};
+  }
+  return details;
+}
 function wpReviewPublish_(payload,receipt) {
-  if(receipt?.ok!==true||receipt.siteCount!==payload?.sites?.length||payload.type!=='clean'||payload.cleaning!=='ล้างทำความสะอาดแล้ว')return;
-  const today=Utilities.formatDate(new Date(),'Asia/Bangkok','yyyy-MM-dd');
-  if(wpReviewDay_(payload.workDate)!==today)return;
-  wpReviewEnqueue_(today,String(receipt.id||''),payload.sites.map(s=>Number(s.id)),String(payload.workEndTime||payload.workTime||'').slice(0,24));
+  if(receipt?.ok!==true||receipt.siteCount!==payload?.sites?.length||payload.type!=='clean')return;
+  const today=Utilities.formatDate(new Date(),'Asia/Bangkok','yyyy-MM-dd'),id=String(receipt.id||'');
+  if(wpReviewDay_(payload.workDate)!==today||!/^WP-[0-9a-f]{32}$/.test(id))return;
+  const kind=payload.cleaning==='ล้างทำความสะอาดแล้ว'?'done':payload.cleaning==='เก็บกวาดหรือทำความสะอาดบางส่วน'?'partial':payload.cleaning==='ยังไม่ได้ทำ'?'not':'';
+  if(!kind)return;
+  const sites=payload.sites.map(s=>Number(s.id));
+  const details=wpReviewSnapshots_(id,sites,payload,kind);
+  wpReviewEnqueue_(today,id,sites,String(payload.workEndTime||payload.workTime||'').slice(0,24),details);
 }
 const WP_NOTICE_LABELS={wash:'รอตรวจหลังล้าง',pass:'ตรวจเสร็จ · ผ่าน',fail:'ตรวจแล้ว · รอแก้ไข',fix:'แก้ไขแล้ว · รอตรวจซ้ำ'};
 function wpReviewNoticeUpdateLocked_(base,rows,next){
@@ -269,7 +295,7 @@ function wpReviewFeed() {
   const today=Utilities.formatDate(new Date(),'Asia/Bangkok','yyyy-MM-dd');
   const current=JSON.parse(PropertiesService.getScriptProperties().getProperty(WP_NOTICE_STATE)||'{}');
   const items=current.day===today&&Array.isArray(current.items)?current.items:[];
-  return {allowed:true,role,day:today,items:items.map(x=>({...x,status:WP_NOTICE_LABELS[x.state]||WP_NOTICE_LABELS.wash,location:WASTE_POINT.sites[x.site]}))};
+  return {allowed:true,role,day:today,items:items.map(x=>({...x,status:x.washState==='not'?'ยังไม่ได้ล้าง':x.washState==='partial'?'ล้างบางส่วน':WP_NOTICE_LABELS[x.state]||WP_NOTICE_LABELS.wash,photo:x.photoId?'https://drive.google.com/file/d/'+x.photoId+'/view':'',location:WASTE_POINT.sites[x.site]}))};
 }
 function wpValidTime_(s){return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(s||''));}
 const WP_AUDIT_KEYS=['floor','bins','overflow','sorting','water','drain','pest','equipment','access'];

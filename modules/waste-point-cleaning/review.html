@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ฟอร์มคนตรวจจุดพักขยะ</title>
     <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=mu-split-1">
+    <link rel="stylesheet" href="style.css?v=mu-card-1">
 </head>
 <body data-view="checker">
     <main class="container wp-shell">
@@ -17,20 +17,18 @@
         <h1>ฟอร์มคนตรวจจุดพักขยะ</h1>
 <section id="wpr" aria-labelledby="wpr-title">
   <h2 id="wpr-title" tabindex="-1">ตรวจหลังล้าง</h2>
-  <p class="wp-hint">เลือกจุด แล้วใช้เลขบันทึกของคนหน้างานเพื่อเปิดรายการเดิม</p>
+  <p class="wp-hint">แตะรายการล้างเสร็จเพื่อบันทึกผลตรวจของรอบนั้น</p>
   <section class="wp-feed" aria-labelledby="wp-feed-title">
-    <div class="wp-feed-head"><h3 id="wp-feed-title">ล้างเสร็จวันนี้</h3><button type="button" id="wp-feed-refresh">รีเฟรช</button></div>
+    <div class="wp-feed-head"><h3 id="wp-feed-title">สถานะจุดพักขยะวันนี้</h3></div>
     <p id="wp-feed-alert" role="status" aria-live="polite" hidden></p>
     <p id="wp-feed-status" class="wp-hint">กำลังรอเปิดหน้าคนไปตรวจ</p>
     <ul id="wp-feed-list"></ul>
   </section>
-  <p class="wp-hint">หรือค้นด้วยจุดและเลขบันทึก</p>
-  <div id="wp-review-points" class="vertical-choice-group" aria-label="เลือกจุดที่จะตรวจ"></div>
-  <form id="wpr-find" hidden>
-    <p id="wp-review-point-label" class="wp-selected-point"></p>
-    <label>เลขบันทึกการล้าง <input id="wpr-id" name="record" required maxlength="35" pattern="WP-[0-9a-fA-F]{32}" placeholder="WP-…"></label>
-    <select id="wpr-site" aria-label="จุดพักขยะ" hidden></select>
-    <button>เปิดรายการ</button>
+  <div id="wp-review-points" hidden></div>
+  <form id="wpr-find" hidden aria-hidden="true">
+    <p id="wp-review-point-label"></p>
+    <input id="wpr-id" name="record" required maxlength="35" pattern="WP-[0-9a-fA-F]{32}">
+    <select id="wpr-site"></select>
   </form>
   <p id="wpr-status" role="status" aria-live="polite"></p>
   <section id="wpr-record" hidden>
@@ -82,10 +80,10 @@
 </section>
         </div>
     </main>
-    <script src="config.js?v=mu-split-1"></script>
-    <script src="relay.js?v=mu-split-1"></script>
-    <script src="image.js?v=mu-split-1"></script>
-    <script src="review.js?v=mu-split-1"></script>
-    <script src="feed.js?v=mu-split-1"></script>
+    <script src="config.js?v=mu-card-1"></script>
+    <script src="relay.js?v=mu-card-1"></script>
+    <script src="image.js?v=mu-card-1"></script>
+    <script src="review.js?v=mu-card-1"></script>
+    <script src="feed.js?v=mu-card-1"></script>
 </body>
 </html>
