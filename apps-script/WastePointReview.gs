@@ -133,3 +133,31 @@ function wpOriginalChecks_(site, checks) {
 function wpOriginalEvidence_(site, evidence) {
   return [evidence,site.original?.crew?.length?'ผู้ปฏิบัติงานร่วม: '+site.original.crew.join(', '):''].filter(Boolean).join(' · ');
 }
+
+/** Read-only, role-gated list. No names, email addresses, or photo URLs in a notice. */
+function wpReviewCompletedRows_(rows, today) {
+  const seen=new Set(), results=[];
+  for(let i=rows.length-1;i>=0&&results.length<40;i--){
+    const r=rows[i], id=String(r[0]||''), site=Number(r[5]);
+    const day=r[2] instanceof Date?Utilities.formatDate(r[2],'Asia/Bangkok','yyyy-MM-dd'):String(r[2]||'').trim();
+    if(day!==today||r[15]!=='ล้างทำความสะอาดแล้ว'||!/^WP-[0-9a-f]{32}$/.test(id)||
+       !Object.prototype.hasOwnProperty.call(WASTE_POINT.sites,site))continue;
+    const key=id+':'+site;
+    if(seen.has(key))continue;
+    seen.add(key);
+    const rawTime=r[3] instanceof Date?Utilities.formatDate(r[3],'Asia/Bangkok','HH:mm'):String(r[3]||'').trim();
+    results.push({id,site,location:WASTE_POINT.sites[site],time:/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(rawTime)?rawTime:''});
+  }
+  return results;
+}
+function wpReviewFeed() {
+  const {role}=wpReviewContext_();
+  if(!role)return {allowed:false};
+  const today=Utilities.formatDate(new Date(),'Asia/Bangkok','yyyy-MM-dd');
+  const book=SpreadsheetApp.openById(WASTE_POINT.workbookId);
+  const sheet=book.getSheets().find(s=>s.getSheetId()===WASTE_POINT.sheetId);
+  if(!sheet)throw Error('ไม่พบตารางบันทึกการล้าง');
+  const last=sheet.getLastRow(), n=Math.min(500,Math.max(0,last-1));
+  const rows=n?sheet.getRange(last-n+1,1,n,16).getValues():[];
+  return {allowed:true,day:today,items:wpReviewCompletedRows_(rows,today)};
+}

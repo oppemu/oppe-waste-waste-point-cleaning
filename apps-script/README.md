@@ -10,3 +10,6 @@ Use the existing GitHub Pages module at `modules/waste-point-cleaning/index.html
 4. Roll out the tested Apps Script version first, then the web branch with the original URL, and confirm the two views on a signed-in phone and PC. Preserve previous Git and Apps Script deployment versions as rollback.
 
 `node --test tests/waste-point-review.test.cjs` uses fixture state and does not write operational records. Browser fixture tests likewise never connect to real Apps Script or Drive.
+
+### Reviewer notice feed
+The separate reviewer section fetches the latest confirmed completed points for the current Bangkok work date, immediately on entry and every eight seconds while visible (with backoff on errors). It is an in-form notice, not an OS push or email. A notice opens the recorded receipt and exact point; no additional write occurs. The feed is access-gated by the same server-side role mapping and returns no personnel names or photo links. It only scans the most recent 500 original-form rows and shows up to 40 matched points. Existing lookups are unchanged. Verify dates and actual updates from separate authorized accounts on the isolated deployment before release.

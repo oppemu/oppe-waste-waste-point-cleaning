@@ -529,3 +529,10 @@ body {display:block;min-height:100dvh;padding:clamp(8px,3vw,24px);
 @media(prefers-reduced-motion:reduce){.wp-shell *{scroll-behavior:auto!important;transition:none!important}}
 .wp-ack-roles {display:grid;gap:6px;padding:0;list-style:none;margin:8px 0;}
 .wp-ack-roles li {font-size:.88rem;font-weight:650;background:#fff;color:#382552;padding:6px 9px;border-radius:9px;}
+.wp-feed{padding:12px;margin:0 0 15px;background:#f6f1ff;border:1px solid #e9dffb;border-radius:16px}
+.wp-feed-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.wp-feed-head h3{margin:0;font-size:1rem}
+.wp-shell #wpr #wp-feed-refresh{width:auto;min-height:40px;padding:5px 10px;background:#fff;border:1px solid #ddd1f1;color:#5231a1;border-radius:10px;font-size:.83rem}
+#wp-feed-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.wp-shell #wpr #wp-feed-list button{width:100%;min-height:44px;text-align:left;margin:0;border:1px solid #e8dff5;background:#fff;color:#362452;border-radius:11px;font-weight:650;font-size:.88rem}
+#wp-feed-alert{margin:7px 0;background:#e6d7ff;color:#46248c;padding:8px 10px;border-radius:11px;font-size:.88rem}

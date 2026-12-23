@@ -69,10 +69,10 @@
   }
   async function run(task) {
     if (busy) return;
-    busy=true; root.querySelectorAll('button').forEach(b=>b.disabled=true);
+    busy=true; root.setAttribute('aria-busy','true'); const buttons=[...root.querySelectorAll('button:not(.wp-feed button)')].filter(b=>!b.disabled);buttons.forEach(b=>b.disabled=true);
     say('กำลังติดต่อระบบ…');
     try { await task(); } catch (e) {say(e?.message||'ติดต่อระบบไม่ได้ กรุณาลองอีกครั้ง');}
-    finally { busy=false; root.querySelectorAll('button').forEach(b=>b.disabled=false); }
+    finally { busy=false; root.removeAttribute('aria-busy'); buttons.forEach(b=>b.disabled=false); }
   }
   el('find').addEventListener('submit',ev=>{
     ev.preventDefault();
@@ -101,6 +101,14 @@
   el('check').addEventListener('submit',ev=>{ev.preventDefault();commit(Object.fromEntries(new FormData(ev.currentTarget)),'inspect');});
   el('fix').addEventListener('submit',ev=>{ev.preventDefault();commit(Object.fromEntries(new FormData(ev.currentTarget)),'fix');});
   el('ack').addEventListener('click',()=>commit({},null,Number(el('ack-stage').value)));
+  document.addEventListener('wp-feed-open',ev=>{
+    if(busy)return;
+    const {id,site}=ev.detail;
+    choosePoint(String(site));
+    el('id').value=id;
+    el('find').requestSubmit();
+    el('find').scrollIntoView({block:'start',behavior:'instant'});
+  });
   document.addEventListener('wp-wash-saved',ev=>{
     el('id').value=ev.detail.id;
     choosePoint(ev.detail.sites.length===1 ? String(ev.detail.sites[0].id) : '');

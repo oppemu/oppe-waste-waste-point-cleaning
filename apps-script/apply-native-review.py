@@ -11,7 +11,8 @@ def once(s, old, new):
     return s.replace(old, new, 1)
 
 def patch_main(s):
-    s=once(s,"      case 'wastePointFormAccess':\n      case 'wastePointFormSubmit': {", """      case 'wastePointReviewRead': return {ok:true,result:wpReviewRead(request.id,request.site)};
+    s=once(s,"      case 'wastePointFormAccess':\n      case 'wastePointFormSubmit': {", """      case 'wastePointReviewFeed': return {ok:true,result:wpReviewFeed()};
+      case 'wastePointReviewRead': return {ok:true,result:wpReviewRead(request.id,request.site)};
       case 'wastePointReviewCommit': return {ok:true,result:wpReviewCommit(request.payload)};
       case 'wastePointFormAccess':
       case 'wastePointOriginalSubmit':
