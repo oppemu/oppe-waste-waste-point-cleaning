@@ -586,13 +586,12 @@ body,button,input,select,textarea{font-family:Anuphan,sans-serif!important}
 .wp-inspect-card[data-checked=true] .wp-inspect-state,.wp-inspect-checked{color:#176039;font-weight:700}
 
 /* Worker form: each question stays stacked; its options sit side by side. */
-#wasteStationForm :is(.two-option-row,.sub-choice-row,#cleaningResultGroup,.wp-choice-options){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-#wasteStationForm :is(.two-option-row,.sub-choice-row,#cleaningResultGroup,.wp-choice-options)>button{min-width:0;min-height:48px;padding:8px 5px;text-align:center;white-space:normal;overflow-wrap:anywhere}
-#wasteStationForm .wp-ppe-grid .wp-choice-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#wasteStationForm :where(.two-option-row,.sub-choice-row,#cleaningResultGroup,.wp-choice-options){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#wasteStationForm :where(.two-option-row,.sub-choice-row,#cleaningResultGroup,.wp-choice-options)>button{min-width:0;min-height:48px;padding:8px 5px;text-align:center;white-space:normal;overflow-wrap:anywhere}
+#wasteStationForm .wp-ppe-grid .wp-choice-options{grid-template-columns:minmax(0,1fr);gap:5px}
 #wasteStationForm .wp-ppe-grid .wp-choice-options>button{padding:6px 3px}
 
-/* PPE keeps its compact three-button row; the questions themselves remain stacked. */
-.wp-ppe-grid .wp-choice-options {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+/* Stack the three PPE responses in separate full-width rows. */
 .wp-ppe-grid .wp-choice-options .choice-btn {text-align:center;padding:6px 3px;min-height:46px;font-size:clamp(.79rem,3.5vw,.95rem);line-height:1.25;}
 .wp-ppe-grid .wp-choice-options .choice-btn[aria-pressed=true]::after {content:none;}
 .wp-ppe-grid .wp-choice-options .choice-btn[aria-pressed=true] {background:#6d42df;color:#fff;border-color:#6d42df;}
