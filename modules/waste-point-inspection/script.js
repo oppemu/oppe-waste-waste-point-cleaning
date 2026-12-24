@@ -82,6 +82,33 @@
   function lockFields(on){
     form.querySelectorAll('input,textarea,.seg button,.stations button').forEach(b=>{b.disabled=on||(locked&&b.parentElement===stationBox);});
   }
+  function checkReceipt(token) {
+    return new Promise(resolve=>{
+      const script=document.createElement('script');
+      const finish=confirmed=>{
+        clearTimeout(timer);script.remove();delete window.wpiConfirm;resolve(confirmed===true);
+      };
+      const timer=setTimeout(()=>finish(false),6500);
+      window.wpiConfirm=(responseToken,ok)=>{if(responseToken===token)finish(ok);};
+      script.src=cfg.endpointUrl+'?receipt='+encodeURIComponent(token);
+      script.onerror=()=>finish(false);
+      document.head.append(script);
+    });
+  }
+  async function sendInline(payload,retry) {
+    const receiptToken=crypto.randomUUID(), controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
+    let saved=false;
+    try {
+      const res=await fetch(cfg.endpointUrl,{method:'POST',credentials:'include',signal:controller.signal,
+        headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({...payload,retry,receiptToken})});
+      const receipt=await res.json();
+      if(res.ok&&receipt?.ok===true&&receipt.id===payload.submissionId)saved=true;
+      if(res.ok&&receipt?.ok===false)return {confirmed:false,rejected:true};
+    } catch{ /* Check the independent receipt, not whether the browser followed a redirect. */ }
+    finally {clearTimeout(timer);}
+    return {confirmed:saved||await checkReceipt(receiptToken)};
+  }
   form.onsubmit=async e=>{
     e.preventDefault();if(conflict||submitting||loadingPhotos)return;
     let payload;try{payload=pending||collect();}catch(err){return banner('err',err.message);}
@@ -90,6 +117,21 @@
     if(!cfg.endpointUrl)return banner('err','ยังไม่ได้เชื่อม Apps Script');
     const retry=Boolean(pending);
     pending=payload;lockFields(true);
+    if(cfg.testMode && qs.get('inline')==='1'){
+      submitting=true;send.disabled=true;send.textContent='กำลังส่ง…';banner('warn','กำลังบันทึกผลตรวจ…');
+      try{
+        const result=await sendInline(payload,retry);
+        if(result.confirmed){
+          pending=null;photos=[];Object.keys(checks).forEach(key=>delete checks[key]);
+          form.reset();document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed','false'));
+          $('photoList').replaceChildren();$('photoStatus').textContent='บีบอัดอัตโนมัติไม่เกิน 1 MB ต่อรูป';
+          lockFields(false);banner('ok','บันทึกผลตรวจแล้ว');
+        }else if(result.rejected){pending=null;lockFields(false);banner('err','บันทึกไม่สำเร็จ ตรวจข้อมูลและลองใหม่');}
+        else banner('err','ยังยืนยันผลไม่ได้ ข้อมูลยังอยู่ กดส่งรายการเดิมอีกครั้งได้');
+      }catch{banner('err','ยังยืนยันผลไม่ได้ ข้อมูลยังอยู่ กดส่งรายการเดิมอีกครั้งได้');}
+      finally{submitting=false;send.disabled=false;send.textContent=pending?'ส่งรายการเดิมอีกครั้ง':'ส่งผลตรวจ';}
+      return;
+    }
     const post=document.createElement('form'), data=document.createElement('input');
     post.method='POST';post.action=cfg.endpointUrl;post.target='_blank';post.rel='noopener';
     data.type='hidden';data.name='inspection';data.value=JSON.stringify({...payload,retry});
