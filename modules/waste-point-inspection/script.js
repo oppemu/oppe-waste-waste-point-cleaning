@@ -1,15 +1,16 @@
 (() => {
   const cfg = window.APP_CONFIG, $ = id => document.getElementById(id);
   const qs = new URLSearchParams(location.search), stationParam = qs.get('station');
-  const washId = (qs.get('washId') || '').trim(), valid = cfg.stations.some(s => String(s.id) === stationParam);
-  const locked = Boolean(washId && valid), conflict = Boolean((washId || stationParam) && !valid);
-  let station = valid ? Number(stationParam) : null, photos = [], loadingPhotos = false, submitting = false, pending;
+  const valid = cfg.stations.some(s => String(s.id) === stationParam);
+  const locked = valid, conflict = Boolean(stationParam && !valid);
+  let station = valid ? Number(stationParam) : null, photos = [], loadingPhotos = false, submitting = false, pending, startedAt;
   const checks = {}, form = $('form'), send = $('submitBtn'), stationBox = $('stations');
   const now = () => {
     const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts();
     const {year,month,day,hour,minute} = Object.fromEntries(parts.map(x=>[x.type,x.value]));
     return year+'-'+month+'-'+day+'T'+hour+':'+minute;
   };
+  const timeLabel = value => value.slice(11) + ' น.';
   function banner(type, msg) {
     const e=$('banner'); e.className='banner '+type; e.textContent=msg; e.hidden=!msg;
     if (msg) e.focus();
@@ -24,11 +25,14 @@
       const b=pick(stationBox,s.label,()=>{station=s.id;});
       b.setAttribute('aria-pressed',String(station===s.id)); b.disabled=locked||conflict;
     });
-    for(const [key,title] of cfg.checks){
+    for(const [key,title,yes,no] of cfg.checks){
       const row=document.createElement('div'), name=document.createElement('p'), seg=document.createElement('div');
       row.className='check-row'; name.className='check-title'; name.id='title-'+key; name.textContent=title;
       seg.className='seg'; seg.setAttribute('role','group'); seg.setAttribute('aria-labelledby',name.id);
-      for(const [val,label] of [['pass','ผ่าน'],['fix','ต้องแก้'],['na','ไม่เกี่ยวข้อง']]) pick(seg,label,()=>{checks[key]=val;});
+      for(const [val,label] of [['yes',yes],['no',no]]) pick(seg,label,()=>{
+        if(!startedAt){startedAt=now();$('startedAt').textContent=timeLabel(startedAt);}
+        checks[key]=val;
+      });
       row.append(name,seg); $('checks').append(row);
     }
   }
@@ -64,15 +68,13 @@
     finally{loadingPhotos=false;send.disabled=conflict;e.target.disabled=false;}
   };
   function collect(){
-    const inspector=$('inspector').value.trim(),startedAt=$('startedAt').value,finishedAt=$('finishedAt').value||now();
-    const notes=$('notes').value.trim(),followUp=$('followUp').value.trim();
+    const inspector=$('inspector').value.trim(),finishedAt=now();
     if(!station)throw new Error('เลือกจุดพักขยะ');
     if(!inspector||!startedAt)throw new Error('กรอกผู้ตรวจและเวลาให้ครบ');
     if(finishedAt<startedAt)throw new Error('เวลาเสร็จต้องไม่ก่อนเวลาเริ่ม');
-    if(cfg.checks.some(([k])=>!checks[k]))throw new Error('ตอบรายการตรวจให้ครบ 9 ข้อ');
-    if(Object.values(checks).includes('fix')&&(!notes||!followUp))throw new Error('ระบุสิ่งที่พบและวิธีติดตาม');
+    if(cfg.checks.some(([k])=>!checks[k]))throw new Error('ตอบรายการตรวจให้ครบ 6 ข้อ');
     if(!photos.length)throw new Error('แนบรูปที่บีบอัดสำเร็จอย่างน้อย 1 รูป');
-    return {submissionId:crypto.randomUUID(),station:String(station),inspector,startedAt,finishedAt,washId,checks:{...checks},notes,followUp,photos:[...photos]};
+    return {submissionId:crypto.randomUUID(),station:String(station),inspector,startedAt,finishedAt,checks:{...checks},photos:[...photos]};
   }
   function lockFields(on){
     form.querySelectorAll('input,textarea,.seg button,.stations button').forEach(b=>{b.disabled=on||(locked&&b.parentElement===stationBox);});
@@ -80,6 +82,7 @@
   form.onsubmit=async e=>{
     e.preventDefault();if(conflict||submitting||loadingPhotos)return;
     let payload;try{payload=pending||collect();}catch(err){return banner('err',err.message);}
+    $('finishedAt').textContent=timeLabel(payload.finishedAt);
     if(cfg.previewMode)return banner('warn','ฟอร์มครบแล้ว แต่เป็นโหมดทดลอง จึงไม่ได้ส่งเข้าชีต');
     if(!cfg.endpointUrl)return banner('err','ยังไม่ได้เชื่อม Apps Script');
     pending=payload;submitting=true;send.disabled=true;lockFields(true);send.textContent='กำลังส่ง…';
@@ -89,12 +92,11 @@
       if(!res.ok||json?.ok!==true||json.id!==payload.submissionId)throw new Error('no receipt');
       pending=null;photos=[];Object.keys(checks).forEach(k=>delete checks[k]);form.reset();
       document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed','false'));
-      $('photoList').replaceChildren();$('photoStatus').textContent='บีบอัดอัตโนมัติไม่เกิน 1 MB ต่อรูป';$('startedAt').value=now();
-      lockFields(false);banner('ok','บันทึกแล้ว • '+json.id);
+      $('photoList').replaceChildren();$('photoStatus').textContent='บีบอัดอัตโนมัติไม่เกิน 1 MB ต่อรูป';startedAt=null;$('startedAt').textContent='—';$('finishedAt').textContent='—';
+      lockFields(false);banner('ok','บันทึกผลตรวจแล้ว');
     }catch{banner('err','ยังยืนยันผลไม่ได้ ข้อมูลยังอยู่ กดส่งรายการเดิมอีกครั้งได้');}
     finally{submitting=false;send.disabled=false;send.textContent=pending?'ส่งรายการเดิมอีกครั้ง':'ส่งผลตรวจ';}
   };
-  $('preview').hidden=!cfg.previewMode;$('startedAt').value=now();render();
-  if(washId){$('washInfo').hidden=false;$('washInfo').textContent='อ้างอิงการล้าง: '+washId;}
+  $('preview').hidden=!cfg.previewMode;render();
   if(conflict){send.disabled=true;banner('err','ลิงก์จุดพักขยะไม่ถูกต้อง กรุณาเปิดใหม่');}
 })();
