@@ -83,20 +83,24 @@
     e.preventDefault();if(conflict||submitting||loadingPhotos)return;
     let payload;try{payload=pending||collect();}catch(err){return banner('err',err.message);}
     $('finishedAt').textContent=timeLabel(payload.finishedAt);
-    if(cfg.previewMode)return banner('warn','ฟอร์มครบแล้ว แต่เป็นโหมดทดลอง จึงไม่ได้ส่งเข้าชีต');
+    if(cfg.previewMode&&!cfg.testMode)return banner('warn','ฟอร์มครบแล้ว แต่เป็นโหมดทดลอง จึงไม่ได้ส่งเข้าชีต');
+    if(cfg.testMode&&!payload.inspector.startsWith('TEST-'))return banner('err','ใช้ชื่อขึ้นต้น TEST- สำหรับการทดสอบเท่านั้น');
     if(!cfg.endpointUrl)return banner('err','ยังไม่ได้เชื่อม Apps Script');
-    pending=payload;submitting=true;send.disabled=true;lockFields(true);send.textContent='กำลังส่ง…';
-    try{
-      const res=await fetch(cfg.endpointUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)});
-      const json=await res.json();
-      if(!res.ok||json?.ok!==true||json.id!==payload.submissionId)throw new Error('no receipt');
-      pending=null;photos=[];Object.keys(checks).forEach(k=>delete checks[k]);form.reset();
-      document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed','false'));
-      $('photoList').replaceChildren();$('photoStatus').textContent='บีบอัดอัตโนมัติไม่เกิน 1 MB ต่อรูป';startedAt=null;$('startedAt').textContent='—';$('finishedAt').textContent='—';
-      lockFields(false);banner('ok','บันทึกผลตรวจแล้ว');
-    }catch{banner('err','ยังยืนยันผลไม่ได้ ข้อมูลยังอยู่ กดส่งรายการเดิมอีกครั้งได้');}
-    finally{submitting=false;send.disabled=false;send.textContent=pending?'ส่งรายการเดิมอีกครั้ง':'ส่งผลตรวจ';}
+    const retry=Boolean(pending);
+    pending=payload;lockFields(true);
+    const post=document.createElement('form'), data=document.createElement('input');
+    post.method='POST';post.action=cfg.endpointUrl;post.target='_blank';post.rel='noopener';
+    data.type='hidden';data.name='inspection';data.value=JSON.stringify({...payload,retry});
+    post.append(data);document.body.append(post);
+    try {
+      post.submit();send.textContent='ส่งรายการเดิมอีกครั้ง';
+      banner('warn','ดูผลบันทึกในหน้าที่เปิดใหม่');
+    } catch {
+      banner('err','เปิดหน้าผลบันทึกไม่ได้ ลองกดส่งรายการเดิมอีกครั้ง');
+    } finally {post.remove();}
   };
-  $('preview').hidden=!cfg.previewMode;render();
+  $('preview').hidden=!cfg.previewMode&&!cfg.testMode;
+  if(cfg.testMode)$('preview').textContent='ทดสอบส่งเข้าชีทจริง ใช้เฉพาะรายการ TEST';
+  render();
   if(conflict){send.disabled=true;banner('err','ลิงก์จุดพักขยะไม่ถูกต้อง กรุณาเปิดใหม่');}
 })();
