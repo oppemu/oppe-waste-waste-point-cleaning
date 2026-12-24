@@ -1,5 +1,6 @@
 window.APP_CONFIG = {
-  endpointUrl: '',
+  endpointUrl: 'https://script.google.com/a/macros/mahidol.ac.th/s/AKfycbxree4NENfgmvwR5ins1_AEEEg0YOlGd0x_BDHaXCgf-WLgG9ogqKiD3XoGwnIl-r4Y7w/exec',
+  testMode: new URLSearchParams(location.search).get('test') === '1',
   previewMode: true,
   stations: [
     { id: 2, label: 'จุด 2 วงเวียนทางออกประตู 6' },
