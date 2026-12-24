@@ -33,3 +33,5 @@ button:disabled{opacity:.63;cursor:not-allowed}button[aria-pressed=true]:disable
 #photos:not(:disabled)::file-selector-button:hover{background:#5732c7}
 #photos:focus-visible::file-selector-button{outline:2px solid var(--accent);outline-offset:2px}
 #photos:disabled::file-selector-button{cursor:not-allowed;opacity:.65}
+
+.form-shell{padding:clamp(8px,2.5vw,14px);border:1px solid var(--line);border-radius:18px;background:#f8f5ff;box-shadow:0 5px 16px #2319420d}
