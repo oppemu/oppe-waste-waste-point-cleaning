@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="style.css?v=tap-20261224">
   <script src="config.js?v=staff-20261224" defer></script>
-  <script src="script.js?v=tap-receipt-20261224" defer></script>
+  <script src="script.js?v=manual-clock-241226" defer></script>
 </head>
 <body>
   <main class="app">
@@ -20,8 +20,8 @@
       </section>
       <section class="card" aria-label="ผู้ตรวจและเวลา">
         <label class="field">ผู้ตรวจ<input id="inspector" required maxlength="120" autocomplete="name"></label>
-        <p class="hint">เริ่มตรวจ <output id="startedAt">—</output></p>
-        <p class="hint">ตรวจเสร็จ <output id="finishedAt">—</output></p>
+        <label class="field">เวลาเริ่มตรวจ<input id="startedAt" inputmode="numeric" autocomplete="off" placeholder="เช่น 14:30" required></label>
+        <label class="field">เวลาตรวจเสร็จ<input id="finishedAt" inputmode="numeric" autocomplete="off" placeholder="เช่น 14:45" required></label>
       </section>
       <section class="card" aria-label="รายการตรวจ"><div id="checks"></div></section>
       <section class="card" aria-label="แนบรูป">
