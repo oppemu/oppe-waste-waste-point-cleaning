@@ -2,47 +2,38 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ตรวจจุดพักขยะ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="./style.css">
-  <script src="./config.js" defer></script>
-  <script src="./script.js" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <main class="page">
-    <header><h1>ตรวจจุดพักขยะ</h1><p id="modeBanner" class="mode-banner" role="status" hidden></p></header>
-    <form id="inspectForm" novalidate>
-      <section class="card">
-        <h2>เลือกจุดพักขยะ</h2>
-        <div id="stationGrid" class="station-grid" role="group" aria-label="จุดพักขยะ"></div>
-        <p id="stationHint" class="hint" hidden></p>
+  <main class="app">
+    <h1>ตรวจจุดพักขยะ</h1>
+    <p id="preview" class="hint" hidden>หน้าทดลอง ไม่ส่งข้อมูลเข้าชีต</p>
+    <form id="form" novalidate>
+      <section class="card" aria-labelledby="stationTitle">
+        <h2 id="stationTitle">เลือกจุดพักขยะ</h2>
+        <div id="stations" class="stations" role="group" aria-label="จุดพักขยะ"></div>
+        <p id="washInfo" class="hint" hidden></p>
       </section>
-      <section class="card">
-        <h2>ข้อมูลผู้ตรวจ</h2>
-        <label class="field">ชื่อผู้ตรวจ<input id="inspectorInput" type="text" maxlength="120" autocomplete="name" required></label>
-        <label class="field">เวลาเริ่มตรวจ<input id="startedAtInput" type="datetime-local" required></label>
-        <label class="field">เวลาตรวจเสร็จ<input id="finishedAtInput" type="datetime-local"></label>
-        <label class="field">เลขอ้างอิงการล้าง (ถ้ามี)<input id="washIdInput" type="text" maxlength="120"></label>
+      <section class="card" aria-label="ผู้ตรวจและเวลา">
+        <label class="field">ผู้ตรวจ<input id="inspector" required maxlength="120" autocomplete="name"></label>
+        <label class="field">เวลาเริ่มตรวจ (เวลาไทย)<input id="startedAt" type="datetime-local" required></label>
+        <label class="field">เวลาตรวจเสร็จ (เวลาไทย)<input id="finishedAt" type="datetime-local" required></label>
       </section>
-      <section class="card"><h2>รายการตรวจหลังล้าง</h2><div id="checklistContainer" class="checklist"></div></section>
-      <section class="card">
-        <h2>ข้อสังเกตและติดตามผล</h2>
-        <label class="field">สิ่งที่พบ<textarea id="notesInput" rows="3" maxlength="1000"></textarea></label>
-        <label class="field">การแก้ไขหรือติดตาม<textarea id="followUpInput" rows="2" maxlength="1000"></textarea></label>
+      <section class="card" aria-label="รายการตรวจ"><div id="checks"></div></section>
+      <section class="card" aria-label="ติดตามและแนบรูป">
+        <label class="field">สิ่งที่พบ<textarea id="notes" rows="2" maxlength="1000"></textarea></label>
+        <label class="field">การแก้ไขหรือติดตาม<textarea id="followUp" rows="2" maxlength="1000"></textarea></label>
+        <label class="field">แนบรูปผลตรวจ (1–3 รูป)<input id="photos" type="file" accept="image/*" multiple></label>
+        <p id="photoStatus" class="hint" role="status">บีบอัดอัตโนมัติไม่เกิน 1 MB ต่อรูป</p>
+        <div id="photoList" class="photo-list"></div>
       </section>
-      <section class="card">
-        <h2>รูปผลตรวจ (1–3 รูป)</h2>
-        <input id="photoInput" type="file" accept="image/*" multiple aria-label="แนบรูปผลตรวจ" aria-describedby="photoHelp">
-        <p class="hint" id="photoHelp">บีบอัดอัตโนมัติไม่เกิน 1 MB ต่อรูป</p>
-        <ul id="photoList" class="photo-list"></ul>
-        <p id="photoStatus" class="hint" role="status" hidden></p>
-      </section>
-      <div id="alertBox" class="alert" role="alert" hidden></div>
-      <div id="resultBox" class="result" role="status" hidden></div>
-      <button id="submitBtn" type="submit" class="btn-primary">ส่งผลตรวจ</button>
+      <p id="banner" class="banner" role="status" aria-live="polite" tabindex="-1" hidden></p>
+      <button id="submitBtn" type="submit">ส่งผลตรวจ</button>
     </form>
   </main>
 </body>
