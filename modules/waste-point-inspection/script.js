@@ -117,31 +117,19 @@
     if(!cfg.endpointUrl)return banner('err','ยังไม่ได้เชื่อม Apps Script');
     const retry=Boolean(pending);
     pending=payload;lockFields(true);
-    if(cfg.testMode && qs.get('inline')==='1'){
-      submitting=true;send.disabled=true;send.textContent='กำลังส่ง…';banner('warn','กำลังบันทึกผลตรวจ…');
-      try{
-        const result=await sendInline(payload,retry);
-        if(result.confirmed){
-          pending=null;photos=[];Object.keys(checks).forEach(key=>delete checks[key]);
-          form.reset();document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed','false'));
-          $('photoList').replaceChildren();$('photoStatus').textContent='บีบอัดอัตโนมัติไม่เกิน 1 MB ต่อรูป';
-          lockFields(false);banner('ok','บันทึกผลตรวจแล้ว');
-        }else if(result.rejected){pending=null;lockFields(false);banner('err','บันทึกไม่สำเร็จ ตรวจข้อมูลและลองใหม่');}
-        else banner('err','ยังยืนยันผลไม่ได้ ข้อมูลยังอยู่ กดส่งรายการเดิมอีกครั้งได้');
-      }catch{banner('err','ยังยืนยันผลไม่ได้ ข้อมูลยังอยู่ กดส่งรายการเดิมอีกครั้งได้');}
-      finally{submitting=false;send.disabled=false;send.textContent=pending?'ส่งรายการเดิมอีกครั้ง':'ส่งผลตรวจ';}
-      return;
-    }
-    const post=document.createElement('form'), data=document.createElement('input');
-    post.method='POST';post.action=cfg.endpointUrl;post.target='_blank';post.rel='noopener';
-    data.type='hidden';data.name='inspection';data.value=JSON.stringify({...payload,retry});
-    post.append(data);document.body.append(post);
-    try {
-      post.submit();send.textContent='ส่งรายการเดิมอีกครั้ง';
-      banner('warn','ดูผลบันทึกในหน้าที่เปิดใหม่');
-    } catch {
-      banner('err','เปิดหน้าผลบันทึกไม่ได้ ลองกดส่งรายการเดิมอีกครั้ง');
-    } finally {post.remove();}
+    submitting=true;send.disabled=true;send.textContent='กำลังส่ง…';banner('warn','กำลังบันทึกผลตรวจ…');
+    try{
+      const result=await sendInline(payload,retry);
+      if(result.confirmed){
+        pending=null;photos=[];Object.keys(checks).forEach(key=>delete checks[key]);
+        form.reset();document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed','false'));
+        $('photoList').replaceChildren();$('photoStatus').textContent='บีบอัดอัตโนมัติไม่เกิน 1 MB ต่อรูป';
+        lockFields(false);banner('ok','บันทึกผลตรวจแล้ว');
+      }else if(result.rejected){pending=null;lockFields(false);banner('err','บันทึกไม่สำเร็จ ตรวจข้อมูลและลองใหม่');}
+      else banner('err','ยังยืนยันผลไม่ได้ ข้อมูลยังอยู่ กดส่งรายการเดิมอีกครั้งได้');
+    }catch{banner('err','ยังยืนยันผลไม่ได้ ข้อมูลยังอยู่ กดส่งรายการเดิมอีกครั้งได้');}
+    finally{submitting=false;send.disabled=false;send.textContent=pending?'ส่งรายการเดิมอีกครั้ง':'ส่งผลตรวจ';}
+
   };
   $('preview').hidden=!cfg.previewMode&&!cfg.testMode;
   if(cfg.testMode)$('preview').textContent='ทดสอบส่งเข้าชีทจริง ใช้เฉพาะรายการ TEST';
