@@ -3,14 +3,14 @@
   const qs = new URLSearchParams(location.search), stationParam = qs.get('station');
   const valid = cfg.stations.some(s => String(s.id) === stationParam);
   const locked = valid, conflict = Boolean(stationParam && !valid);
-  let station = valid ? Number(stationParam) : null, photos = [], loadingPhotos = false, submitting = false, pending, startedAt;
+  let station = valid ? Number(stationParam) : null, photos = [], loadingPhotos = false, submitting = false, pending;
   const checks = {}, form = $('form'), send = $('submitBtn'), stationBox = $('stations');
   const now = () => {
     const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts();
     const {year,month,day,hour,minute} = Object.fromEntries(parts.map(x=>[x.type,x.value]));
     return year+'-'+month+'-'+day+'T'+hour+':'+minute;
   };
-  const timeLabel = value => value.slice(11) + ' น.';
+
   function banner(type, msg) {
     const e=$('banner'); e.className='banner '+type; e.textContent=msg; e.hidden=!msg;
     if (msg) e.focus();
@@ -30,7 +30,6 @@
       row.className='check-row'; name.className='check-title'; name.id='title-'+key; name.textContent=title;
       seg.className='seg'; seg.setAttribute('role','group'); seg.setAttribute('aria-labelledby',name.id);
       for(const [val,label] of [['yes',yes],['no',no]]) pick(seg,label,()=>{
-        if(!startedAt){startedAt=now();$('startedAt').textContent=timeLabel(startedAt);}
         checks[key]=val;
       });
       row.append(name,seg); $('checks').append(row);
@@ -68,7 +67,11 @@
     finally{loadingPhotos=false;send.disabled=conflict;e.target.disabled=false;}
   };
   function collect(){
-    const inspector=$('inspector').value.trim(),finishedAt=now();
+    const inspector=$('inspector').value.trim(), day=now().slice(0,10);
+    const start=$('startedAt').value, end=$('finishedAt').value;
+    const validTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
+    if(!validTime.test(start)||!validTime.test(end))throw new Error('กรอกเวลาเริ่มและเวลาตรวจเสร็จ เช่น 14:30');
+    const startedAt=day+'T'+start, finishedAt=day+'T'+end;
     if(!station)throw new Error('เลือกจุดพักขยะ');
     if(!inspector||!startedAt)throw new Error('กรอกผู้ตรวจและเวลาให้ครบ');
     if(finishedAt<startedAt)throw new Error('เวลาเสร็จต้องไม่ก่อนเวลาเริ่ม');
@@ -82,7 +85,6 @@
   form.onsubmit=async e=>{
     e.preventDefault();if(conflict||submitting||loadingPhotos)return;
     let payload;try{payload=pending||collect();}catch(err){return banner('err',err.message);}
-    $('finishedAt').textContent=timeLabel(payload.finishedAt);
     if(cfg.previewMode&&!cfg.testMode)return banner('warn','ฟอร์มครบแล้ว แต่เป็นโหมดทดลอง จึงไม่ได้ส่งเข้าชีต');
     if(cfg.testMode&&!payload.inspector.startsWith('TEST-'))return banner('err','ใช้ชื่อขึ้นต้น TEST- สำหรับการทดสอบเท่านั้น');
     if(!cfg.endpointUrl)return banner('err','ยังไม่ได้เชื่อม Apps Script');
@@ -101,6 +103,10 @@
   };
   $('preview').hidden=!cfg.previewMode&&!cfg.testMode;
   if(cfg.testMode)$('preview').textContent='ทดสอบส่งเข้าชีทจริง ใช้เฉพาะรายการ TEST';
+  for(const id of ['startedAt','finishedAt']) $(id).addEventListener('input',e=>{
+    const digits=e.target.value.replace(/[^0-9]/g,'').slice(0,4);
+    e.target.value=digits.length>2?digits.slice(0,2)+':'+digits.slice(2):digits;
+  });
   render();
   if(conflict){send.disabled=true;banner('err','ลิงก์จุดพักขยะไม่ถูกต้อง กรุณาเปิดใหม่');}
 })();
