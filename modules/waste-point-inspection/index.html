@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ตรวจจุดพักขยะ</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=tap-20261224">
-  <script src="config.js?v=staff-20261224" defer></script>
-  <script src="script.js?v=inline-live-241226" defer></script>
+  <link rel="stylesheet" href="style.css?v=names-241226">
+  <script src="config.js?v=names-241226" defer></script>
+  <script src="script.js?v=names-241226" defer></script>
 </head>
 <body>
   <main class="app">
-    <h1>ตรวจจุดพักขยะ</h1>
     <p id="preview" class="hint" hidden>หน้าทดลอง ไม่ส่งข้อมูลเข้าชีต</p>
     <form id="form" novalidate>
       <section class="card" aria-labelledby="stationTitle">
@@ -19,7 +18,10 @@
         <div id="stations" class="stations" role="group" aria-label="จุดพักขยะ"></div>
       </section>
       <section class="card" aria-label="ผู้ตรวจและเวลา">
-        <label class="field">ผู้ตรวจ<input id="inspector" required maxlength="120" autocomplete="name"></label>
+        <div id="inspectorField">
+          <label class="field" for="inspector">ผู้ตรวจ<input id="inspector" required maxlength="120" autocomplete="off"></label>
+          <div id="inspectorSuggestions" class="name-suggestions" role="group" aria-label="รายชื่อที่ตรงกับคำค้น" hidden></div>
+        </div>
         <label class="field">เวลาเริ่มตรวจ<input id="startedAt" inputmode="numeric" autocomplete="off" placeholder="เช่น 14:30" required></label>
         <label class="field">เวลาตรวจเสร็จ<input id="finishedAt" inputmode="numeric" autocomplete="off" placeholder="เช่น 14:45" required></label>
       </section>

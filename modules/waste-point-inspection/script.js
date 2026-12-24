@@ -20,6 +20,42 @@
     b.onclick=()=>{ if (pending||submitting||b.disabled) return; onClick(); [...container.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b))); };
     container.append(b); return b;
   }
+  const inspectorInput=$('inspector'), inspectorSuggestions=$('inspectorSuggestions');
+  const nameKey=value=>value.trim().normalize('NFC').toLocaleLowerCase('th');
+  const names=(cfg.inspectorNames||[]).map(name=>[name,nameKey(name)]);
+  function closeNames(){
+    inspectorSuggestions.hidden=true;
+    inspectorSuggestions.replaceChildren();
+  }
+  function suggestNames(){
+    closeNames();
+    const prefix=nameKey(inspectorInput.value);
+    if(!prefix||inspectorInput.disabled||pending||submitting)return;
+    for(const [name,key] of names.filter(([,key])=>key.startsWith(prefix)&&key!==prefix).slice(0,8)){
+      const button=document.createElement('button');
+      button.type='button';button.textContent=name;
+      button.onclick=()=>{
+        if(inspectorInput.disabled||pending||submitting)return;
+        inspectorInput.value=name;
+        inspectorInput.focus();
+        closeNames();
+      };
+      inspectorSuggestions.append(button);
+    }
+    inspectorSuggestions.hidden=inspectorSuggestions.children.length===0;
+  }
+  inspectorInput.addEventListener('input',suggestNames);
+  inspectorInput.addEventListener('focus',suggestNames);
+  $('inspectorField').addEventListener('focusout',e=>{
+    if(!$('inspectorField').contains(e.relatedTarget))closeNames();
+  });
+  $('inspectorField').addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!inspectorSuggestions.hidden){
+      e.preventDefault();inspectorInput.focus();closeNames();
+    }else if(e.key==='ArrowDown'&&e.target===inspectorInput&&!inspectorSuggestions.hidden){
+      e.preventDefault();inspectorSuggestions.firstElementChild?.focus();
+    }
+  });
   function render() {
     cfg.stations.forEach(s=>{
       const b=pick(stationBox,s.label,()=>{station=s.id;});
@@ -80,6 +116,7 @@
     return {submissionId:crypto.randomUUID(),station:String(station),inspector,startedAt,finishedAt,checks:{...checks},photos:[...photos]};
   }
   function lockFields(on){
+    if(on)closeNames();
     form.querySelectorAll('input,textarea,.seg button,.stations button').forEach(b=>{b.disabled=on||(locked&&b.parentElement===stationBox);});
   }
   function checkReceipt(token) {
