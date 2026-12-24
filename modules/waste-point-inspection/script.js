@@ -1,116 +1,100 @@
 (() => {
-  const {stations, checklist, endpointUrl, previewMode} = CONFIG;
-  const $ = id => document.getElementById(id);
-  const form = $('inspectForm'), submit = $('submitBtn');
-  const choices = [['pass','ผ่าน'], ['fix','ต้องแก้'], ['na','ไม่เกี่ยวข้อง']];
-  const MAX_PHOTOS = 3, MAX_BYTES = 1_000_000;
+  const cfg = window.APP_CONFIG, $ = id => document.getElementById(id);
+  const qs = new URLSearchParams(location.search), stationParam = qs.get('station');
+  const washId = (qs.get('washId') || '').trim(), valid = cfg.stations.some(s => String(s.id) === stationParam);
+  const locked = Boolean(washId && valid), conflict = Boolean((washId || stationParam) && !valid);
+  let station = valid ? Number(stationParam) : null, photos = [], loadingPhotos = false, submitting = false, pending;
+  const checks = {}, form = $('form'), send = $('submitBtn'), stationBox = $('stations');
   const now = () => {
-    const fmt = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Bangkok', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
-    const {year,month,day,hour,minute} = Object.fromEntries(fmt.formatToParts().map(({type,value})=>[type,value]));
-    return `${year}-${month}-${day}T${hour}:${minute}`;
+    const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts();
+    const {year,month,day,hour,minute} = Object.fromEntries(parts.map(x=>[x.type,x.value]));
+    return year+'-'+month+'-'+day+'T'+hour+':'+minute;
   };
-  function show(id, text = '') { const box = $(id); box.textContent = text; box.hidden = !text; }
-  const query = new URLSearchParams(location.search);
-  const site = (query.get('station') || '').trim(), wash = (query.get('washId') || '').trim();
-  const validSite = Object.hasOwn(stations, site);
-  const invalidLink = (site && !validSite) || (wash && !validSite);
-  const locked = Boolean(wash && validSite);
-  let station = validSite ? site : '', photos = [], loadingPhotos = false, sending = false;
-  let submissionId = crypto.randomUUID(), pending;
-  const make = (tag, className = '', text = '') => {
-    const e = document.createElement(tag); e.className = className; e.textContent = text; return e;
-  };
-  function renderStations() {
-    $('stationGrid').replaceChildren(...Object.entries(stations).map(([id, label]) => {
-      const b = make('button', 'station-btn', label); b.type = 'button'; b.disabled = (locked && station !== id) || Boolean(pending);
-      b.setAttribute('aria-pressed', String(station === id));
-      b.onclick = () => { if (locked || sending || pending) return; station=id; $('stationGrid').querySelectorAll('button').forEach((k,i) => k.setAttribute('aria-pressed',String(Object.keys(stations)[i]===station))); };
-      return b;
-    }));
+  function banner(type, msg) {
+    const e=$('banner'); e.className='banner '+type; e.textContent=msg; e.hidden=!msg;
+    if (msg) e.focus();
   }
-  function renderChecks() {
-    checklist.forEach(({key,label}) => {
-      const row = make('div','check-row'), name = make('p','check-label',label), group=make('div','radio-group');
-      name.id = `label-${key}`; group.setAttribute('role','radiogroup'); group.setAttribute('aria-labelledby',name.id);
-      for (const [value,text] of choices) {
-        const option=make('label','radio-option'), input=make('input');
-        Object.assign(input,{type:'radio',name:key,value}); option.append(input,make('span','radio-pill',text)); group.append(option);
-      }
-      row.append(name,group); $('checklistContainer').append(row);
+  function pick(container, label, onClick) {
+    const b=document.createElement('button'); b.type='button'; b.textContent=label; b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{ if (pending||submitting||b.disabled) return; onClick(); [...container.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b))); };
+    container.append(b); return b;
+  }
+  function render() {
+    cfg.stations.forEach(s=>{
+      const b=pick(stationBox,s.label,()=>{station=s.id;});
+      b.setAttribute('aria-pressed',String(station===s.id)); b.disabled=locked||conflict;
     });
+    for(const [key,title] of cfg.checks){
+      const row=document.createElement('div'), name=document.createElement('p'), seg=document.createElement('div');
+      row.className='check-row'; name.className='check-title'; name.id='title-'+key; name.textContent=title;
+      seg.className='seg'; seg.setAttribute('role','group'); seg.setAttribute('aria-labelledby',name.id);
+      for(const [val,label] of [['pass','ผ่าน'],['fix','ต้องแก้'],['na','ไม่เกี่ยวข้อง']]) pick(seg,label,()=>{checks[key]=val;});
+      row.append(name,seg); $('checks').append(row);
+    }
   }
-  async function compress(file) {
-    const img = new Image(), url = URL.createObjectURL(file);
-    try { img.src=url; await img.decode(); } finally { URL.revokeObjectURL(url); }
+  async function toJpegUnderLimit(file) {
+    const img=new Image(), url=URL.createObjectURL(file);
+    try{ img.src=url; await img.decode(); } finally { URL.revokeObjectURL(url); }
     const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
-    if (!ctx || !img.naturalWidth || !img.naturalHeight) throw new Error('เปิดรูปนี้ไม่ได้');
+    if(!ctx || !img.naturalWidth || !img.naturalHeight) throw new Error('เปิดรูปไม่ได้');
     let scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
-    for (let i=0;i<7;i++,scale*=.75) {
-      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale)); canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-      for (const q of [.84,.68,.5,.35]) {
+    for(let i=0;i<7;i++,scale*=.72){
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      for(const q of [.85,.7,.55,.4]){
         const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q));
-        if (!blob || blob.type!=='image/jpeg' || blob.size>MAX_BYTES) continue;
-        const encoded=await new Promise((resolve,reject)=>{ const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(blob); });
-        return {name:'inspection.jpg',mimeType:'image/jpeg',data:encoded.split(',')[1]};
+        if(blob?.type!=='image/jpeg'||blob.size>cfg.maxPhotoBytes)continue;
+        const data=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(String(fr.result).split(',')[1]);fr.onerror=reject;fr.readAsDataURL(blob);});
+        return {name:'inspection.jpg',mimeType:'image/jpeg',data};
       }
     }
-    throw new Error('บีบรูปให้ไม่เกิน 1 MB ไม่ได้');
+    throw new Error('บีบอัดรูปให้ไม่เกิน 1 MB ไม่ได้');
   }
-  function renderPhotos() {
-    $('photoList').replaceChildren(...photos.map((p,i)=>{
-      const li=make('li','photo-item'), image=make('img','photo-thumb'), del=make('button','btn-remove','ลบ');
-      image.src=`data:image/jpeg;base64,${p.data}`; image.alt=`ภาพตรวจ ${i+1}`;
-      del.type='button'; del.disabled=Boolean(pending); del.onclick=()=>{ if (sending||loadingPhotos||pending) return; photos.splice(i,1);renderPhotos(); };
-      li.append(image,make('span','photo-name',`รูปที่ ${i+1}`),del);return li;
-    }));
-  }
-  $('photoInput').onchange=async ()=>{
-    const input=$('photoInput'), files=[...input.files];input.value='';
-    if (loadingPhotos||sending||pending||!files.length) return;
-    if (files.length+photos.length>MAX_PHOTOS) return show('photoStatus','แนบได้ไม่เกิน 3 รูป');
-    loadingPhotos=true; submit.disabled=true; input.disabled=true; show('photoStatus','กำลังบีบอัดรูป…');
-    try { const added=[]; for (const f of files) added.push(await compress(f)); photos.push(...added);renderPhotos();show('photoStatus'); }
-    catch { show('photoStatus','เปิดหรือบีบรูปไม่ได้ ลองเลือก JPG หรือ PNG ใหม่'); }
-    finally {loadingPhotos=false;input.disabled=false;submit.disabled=Boolean(invalidLink);}
+  $('photos').onchange=async e=>{
+    if(loadingPhotos||pending)return;
+    const files=[...e.target.files];photos=[];$('photoList').replaceChildren();
+    if(files.length<1||files.length>3)return $('photoStatus').textContent='แนบรูปได้ 1–3 รูป';
+    loadingPhotos=true;send.disabled=true;e.target.disabled=true;$('photoStatus').textContent='กำลังบีบอัดรูป…';
+    try{
+      const picked=[];for(const file of files)picked.push(await toJpegUnderLimit(file));photos=picked;
+      $('photoStatus').textContent='พร้อมแนบ '+photos.length+' รูป';
+      photos.forEach((p,i)=>{const img=document.createElement('img');img.src='data:image/jpeg;base64,'+p.data;img.alt='รูปผลตรวจ '+(i+1);$('photoList').append(img);});
+    }catch(err){$('photoStatus').textContent=err.message||'เปิดรูปไม่ได้';}
+    finally{loadingPhotos=false;send.disabled=conflict;e.target.disabled=false;}
   };
-  function collect() {
-    if (!station) throw new Error('เลือกจุดพักขยะ');
-    const inspector=$('inspectorInput').value.trim(), startedAt=$('startedAtInput').value, finishedAt=$('finishedAtInput').value || now();
-    if (!inspector) throw new Error('กรอกชื่อผู้ตรวจ');
-    if (!startedAt || finishedAt < startedAt) throw new Error('ตรวจสอบเวลาเริ่มและเวลาตรวจเสร็จ');
-    const fd=new FormData(form), checks=Object.fromEntries(checklist.map(({key})=>[key,fd.get(key)]));
-    if (Object.values(checks).some(v=>!v)) throw new Error('เลือกผลตรวจให้ครบทุกข้อ');
-    const notes=$('notesInput').value.trim(), followUp=$('followUpInput').value.trim();
-    if (Object.values(checks).includes('fix') && (!notes||!followUp)) throw new Error('ระบุสิ่งที่พบและการแก้ไขหรือติดตาม');
-    if (!photos.length) throw new Error('แนบรูปผลตรวจอย่างน้อย 1 รูป');
-    return {submissionId,station,inspector,startedAt,finishedAt,washId:$('washIdInput').value.trim(),checks,notes,followUp,photos:[...photos]};
+  function collect(){
+    const inspector=$('inspector').value.trim(),startedAt=$('startedAt').value,finishedAt=$('finishedAt').value||now();
+    const notes=$('notes').value.trim(),followUp=$('followUp').value.trim();
+    if(!station)throw new Error('เลือกจุดพักขยะ');
+    if(!inspector||!startedAt)throw new Error('กรอกผู้ตรวจและเวลาให้ครบ');
+    if(finishedAt<startedAt)throw new Error('เวลาเสร็จต้องไม่ก่อนเวลาเริ่ม');
+    if(cfg.checks.some(([k])=>!checks[k]))throw new Error('ตอบรายการตรวจให้ครบ 9 ข้อ');
+    if(Object.values(checks).includes('fix')&&(!notes||!followUp))throw new Error('ระบุสิ่งที่พบและวิธีติดตาม');
+    if(!photos.length)throw new Error('แนบรูปที่บีบอัดสำเร็จอย่างน้อย 1 รูป');
+    return {submissionId:crypto.randomUUID(),station:String(station),inspector,startedAt,finishedAt,washId,checks:{...checks},notes,followUp,photos:[...photos]};
   }
-  function lockPayload(lockedNow) {
-    form.querySelectorAll('input,textarea').forEach(e=>e.disabled=lockedNow);
-    $('washIdInput').readOnly=locked;
-    renderStations();renderPhotos();
+  function lockFields(on){
+    form.querySelectorAll('input,textarea,.seg button,.stations button').forEach(b=>{b.disabled=on||(locked&&b.parentElement===stationBox);});
   }
   form.onsubmit=async e=>{
-    e.preventDefault(); if (sending||loadingPhotos||invalidLink) return;
-    show('alertBox');show('resultBox');
-    let data;try {data=pending || collect();}catch(err){return show('alertBox',err.message);}
-    if (previewMode) return show('resultBox','ทดสอบฟอร์มผ่าน ยังไม่ได้ส่งข้อมูลเข้าชีต');
-    if (!/^https:\/\/script\.google\.com\/(?:macros\/s|a\/macros\/[^/]+\/s)\/[^/]+\/exec$/.test(endpointUrl)) return show('alertBox','ยังไม่ได้เชื่อม Apps Script');
-    pending=data;sending=true;submit.disabled=true;lockPayload(true);submit.textContent='กำลังส่ง…';
-    try {
-      const res=await fetch(endpointUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data)});
-      const receipt=await res.json();
-      if (!res.ok || receipt?.ok!==true || receipt.id!==data.submissionId) throw new Error('no receipt');
-      pending=null; photos=[];submissionId=crypto.randomUUID();form.reset();
-      $('startedAtInput').value=now();$('washIdInput').value=locked?wash:'';station=locked?site:'';
-      lockPayload(false);show('resultBox',`บันทึกแล้ว • ${receipt.id}`);
-    } catch {show('alertBox','ยังยืนยันผลไม่ได้ ข้อมูลยังอยู่ กดส่งซ้ำเพื่อใช้เลขรายการเดิม');}
-    finally {sending=false;submit.disabled=false;submit.textContent=pending?'ส่งรายการเดิมอีกครั้ง':'ส่งผลตรวจ';}
+    e.preventDefault();if(conflict||submitting||loadingPhotos)return;
+    let payload;try{payload=pending||collect();}catch(err){return banner('err',err.message);}
+    if(cfg.previewMode)return banner('warn','ฟอร์มครบแล้ว แต่เป็นโหมดทดลอง จึงไม่ได้ส่งเข้าชีต');
+    if(!cfg.endpointUrl)return banner('err','ยังไม่ได้เชื่อม Apps Script');
+    pending=payload;submitting=true;send.disabled=true;lockFields(true);send.textContent='กำลังส่ง…';
+    try{
+      const res=await fetch(cfg.endpointUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)});
+      const json=await res.json();
+      if(!res.ok||json?.ok!==true||json.id!==payload.submissionId)throw new Error('no receipt');
+      pending=null;photos=[];Object.keys(checks).forEach(k=>delete checks[k]);form.reset();
+      document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed','false'));
+      $('photoList').replaceChildren();$('photoStatus').textContent='บีบอัดอัตโนมัติไม่เกิน 1 MB ต่อรูป';$('startedAt').value=now();
+      lockFields(false);banner('ok','บันทึกแล้ว • '+json.id);
+    }catch{banner('err','ยังยืนยันผลไม่ได้ ข้อมูลยังอยู่ กดส่งรายการเดิมอีกครั้งได้');}
+    finally{submitting=false;send.disabled=false;send.textContent=pending?'ส่งรายการเดิมอีกครั้ง':'ส่งผลตรวจ';}
   };
-  $('startedAtInput').value=now();$('washIdInput').value=locked?wash:'';$('washIdInput').readOnly=locked;
-  if (locked) show('stationHint','จุดนี้อ้างอิงจากรายการล้าง');
-  if (invalidLink) {show('alertBox','ลิงก์จุดพักขยะไม่ถูกต้อง กรุณาเปิดลิงก์ใหม่');submit.disabled=true;}
-  if (previewMode) show('modeBanner','หน้าทดลอง • ไม่บันทึกข้อมูลจริง');
-  renderStations();renderChecks();
+  $('preview').hidden=!cfg.previewMode;$('startedAt').value=now();render();
+  if(washId){$('washInfo').hidden=false;$('washInfo').textContent='อ้างอิงการล้าง: '+washId;}
+  if(conflict){send.disabled=true;banner('err','ลิงก์จุดพักขยะไม่ถูกต้อง กรุณาเปิดใหม่');}
 })();
