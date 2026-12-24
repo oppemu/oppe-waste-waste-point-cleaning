@@ -8,7 +8,7 @@ h1{margin:0 0 10px;font-size:1.4rem}h2{margin:0 0 8px;font-size:1rem}
 .field{display:block;font-size:.93rem;font-weight:600;margin-bottom:9px}
 input,textarea,button{font:inherit;color:inherit}
 input,textarea{width:100%;min-width:0;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:10px;background:#faf8ff;min-height:44px}
-.stations,.seg{display:grid;gap:6px}.stations{grid-template-columns:1fr;gap:8px}.seg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stations,.seg{display:grid;gap:6px}.stations{grid-template-columns:1fr;gap:8px}.seg{grid-template-columns:repeat(2,minmax(0,1fr))}
 .stations button,.seg button{min-height:44px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:#faf8ff;font-size:clamp(.78rem,3.7vw,.96rem);font-weight:600;cursor:pointer}
 .stations button{text-align:left;padding-inline:12px}
 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
